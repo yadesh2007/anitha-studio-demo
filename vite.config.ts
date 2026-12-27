@@ -7,13 +7,14 @@ import { businessSchema } from './src/config/studio.ts'
 
 const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
-function routeMetadata(origin: string): Plugin {
+function routeMetadata(origin: string, base: string): Plugin {
   const render = (html: string, data: PageMetadata, path: string) => {
     const tags = metadataTags(data, path, origin).map(({ key, value, property }) =>
       `<meta data-route-meta ${property ? 'property' : 'name'}="${key}" content="${escape(value)}">`)
     const hero = heroPhotos[0]
     if (path === '/' && hero?.avif) {
-      const images = hero.smallAvif ? `${hero.smallAvif} 480w, ${hero.avif} ${hero.width}w` : hero.avif
+      const image = (path: string) => base + path.replace(/^\//, '')
+      const images = hero.smallAvif ? `${image(hero.smallAvif)} 480w, ${image(hero.avif)} ${hero.width}w` : image(hero.avif)
       tags.push(`<link rel="preload" as="image" type="image/avif" imagesrcset="${escape(images)}" imagesizes="100vw">`)
     }
     if (origin && !data.noindex) tags.push(`<link data-route-meta rel="canonical" href="${escape(origin + path)}">`)
@@ -51,7 +52,9 @@ function routeMetadata(origin: string): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const site = loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL ?? ''
-  return { plugins: [react(), tailwindcss(), routeMetadata(site.replace(/\/$/, ''))] }
+  const env = loadEnv(mode, process.cwd(), 'VITE_')
+  const base = env.VITE_BASE_PATH || '/'
+  const site = env.VITE_SITE_URL || ''
+  return { base, plugins: [react(), tailwindcss(), routeMetadata(site.replace(/\/$/, ''), base)] }
 })
 

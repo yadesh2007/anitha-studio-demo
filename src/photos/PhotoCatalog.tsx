@@ -14,14 +14,15 @@ const bundled = {
   }, count: occasions[i]?.gallery.length ?? 0 })),
   settings: defaultSettings,
 }
+const staticDemo = import.meta.env.VITE_STATIC_DEMO === 'true'
 
 export function PhotoCatalogProvider({ children }: { children: ReactNode }) {
-  const [catalog, setCatalog] = useState(empty)
+  const [catalog, setCatalog] = useState<CatalogState>(() => staticDemo ? { ...bundled, loading: false, error: false } : empty)
   const { pathname } = useLocation()
   const isAdmin = /^\/admin(?:\/|$)/i.test(pathname)
 
   useEffect(() => {
-    if (isAdmin) return
+    if (isAdmin || staticDemo) return
     const controller = new AbortController()
     fetch(photoRoutes.catalog + '?overview=1', { signal: controller.signal, headers: { Accept: 'application/json' } })
       .then(async response => {
@@ -47,10 +48,12 @@ export function useHasSamplePhotos() {
   return events.some(event => event.cover?.placeholder) || Object.values(catalog).some(entries => entries.some(photo => photo.placeholder))
 }
 
-export function useEventPhotos(slug?: string) {
-  const [result, setResult] = useState<{ slug: string; photos?: PhotoEntry[]; missing?: boolean; error?: boolean }>()
+type EventPhotos = { slug: string; photos?: PhotoEntry[]; missing?: boolean; error?: boolean }
+
+export function useEventPhotos(slug?: string): EventPhotos | undefined {
+  const [result, setResult] = useState<EventPhotos>()
   useEffect(() => {
-    if (!slug) return
+    if (!slug || staticDemo) return
     const controller = new AbortController()
     fetch(`${photoRoutes.catalog}/event/${encodeURIComponent(slug)}`, { signal: controller.signal })
       .then(async response => {
@@ -65,6 +68,10 @@ export function useEventPhotos(slug?: string) {
       })
     return () => controller.abort()
   }, [slug])
+  if (staticDemo && slug) {
+    const photos = bundled.catalog[slug + '-gallery']
+    return photos ? { slug, photos } : { slug, missing: true }
+  }
   return result?.slug === slug ? result : undefined
 }
 

@@ -12,6 +12,6 @@ import { App } from './App'
 import { PhotoCatalogProvider } from './photos/PhotoCatalog'
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode><BrowserRouter><PhotoCatalogProvider><App /></PhotoCatalogProvider></BrowserRouter></StrictMode>,
+  <StrictMode><BrowserRouter basename={import.meta.env.BASE_URL}><PhotoCatalogProvider><App /></PhotoCatalogProvider></BrowserRouter></StrictMode>,
 )
 

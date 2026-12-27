@@ -66,7 +66,7 @@ export function App() {
     if (!data.noindex && import.meta.env.VITE_SITE_URL) {
       const canonical = document.createElement('link')
       canonical.rel = 'canonical'
-      canonical.href = new URL(path, origin).href
+      canonical.href = origin.replace(/\/$/, '') + path
       canonical.dataset.routeMeta = ''
       document.head.append(canonical)
     }
@@ -77,6 +77,11 @@ export function App() {
         addressLocality: profile.locality, addressRegion: profile.region, postalCode: profile.postalCode },
     })
   }, [path, adminRoute, collection, loading, profile])
+
+  if (adminRoute && import.meta.env.VITE_STATIC_DEMO === 'true') return <main className="frame interior">
+    <h1>Photo Manager</h1>
+    <p>This gallery demo is read-only. <a href="https://graceful-madeleine-365663.netlify.app/admin/">Open the studio admin on Netlify.</a></p>
+  </main>
 
   if (adminRoute) return <MotionConfig reducedMotion="user"><LazyMotion features={domAnimation}>
     <Suspense fallback={<p className="frame interior" role="status">Loading photo manager…</p>}>

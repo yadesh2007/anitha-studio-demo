@@ -58,6 +58,8 @@ Open `/admin/` to sign in. Use the sidebar to manage homepage slides and highlig
 
 The public demo uses fictional phone and WhatsApp numbers. WhatsApp links open the local booking form, which previews a message in the browser. Saved admin contact details stay private while `demoContactEnabled` is on in `src/config/studio.ts`. To turn this project into a real studio site, enter the studio's approved contact details in Website Settings and switch off that flag before deploying.
 
+The GitHub Pages build uses bundled sample photographs and routes. It runs without a server. Use Netlify for the live gallery catalog, uploads, and staff sign-in. In GitHub Pages settings, select **GitHub Actions** as the publishing source to run the `Deploy demo to GitHub Pages` workflow.
+
 Use **Website Settings** to replace the logo, edit the studio's public contact information and About copy, and set the homepage slideshow timing. Logo uploads and replacements save when their upload completes. Use **Save settings** to publish the text and slideshow settings. The **Studio & Team Photos** link opens the About page photo manager.
 
 The browser converts JPEG, PNG, WebP, and AVIF uploads to web-sized WebP and removes embedded metadata. The API checks the image and the administrator role before accepting uploads. Netlify Blobs stores the photographs and catalog across deploys. Existing photo blobs and the original catalog are read in place. The first edit copies the existing section manifest and default event metadata into the versioned catalog atomically. Existing routes, covers, photos, and explicit empty sections are preserved. The earlier catalog is retained. Production checks should read existing data only. Use isolated local storage for test uploads and deletes.
