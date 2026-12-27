@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Pause, Play } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Swiper, SwiperSlide } from 'swiper/react'
@@ -14,10 +14,9 @@ export function HeroSlideshow({ heroPhotos, slideSeconds }: { heroPhotos: Photo[
   const reduced = useReducedMotion()
   const [index, setIndex] = useState(0)
   const [focused, setFocused] = useState(false)
-  const [paused, setPaused] = useState(false)
   const [visible, setVisible] = useState(true)
   const [foreground, setForeground] = useState(() => !document.hidden)
-  const stopped = paused || focused || !visible || !foreground || reduced
+  const stopped = focused || !visible || !foreground || reduced
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(Boolean(entry?.isIntersecting)), { threshold: .2 })
@@ -52,13 +51,6 @@ export function HeroSlideshow({ heroPhotos, slideSeconds }: { heroPhotos: Photo[
         <p>Photography that tells your story.</p>
         <Link className="button button-ivory" to="/portfolio">Explore Portfolio <ArrowRight size={17} /></Link>
       </div>
-      {heroPhotos.length > 1 && <div className="hero-controls" role="group" aria-label="Slideshow controls">
-        {!reduced && <button type="button" className="hero-pause" aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
-          onClick={() => setPaused(value => !value)}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>}
-        <div className="hero-indicators">{heroPhotos.map((photo, i) => <button key={photo.src} type="button"
-          aria-label={`Show photograph ${i + 1}`} aria-current={i === index ? 'true' : undefined}
-          onClick={() => carousel.current?.slideTo(i)}><span /></button>)}</div>
-      </div>}
     </section>
   )
 }

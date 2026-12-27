@@ -253,15 +253,6 @@ html:has(.lightbox[open]) { overflow: hidden; }
 
 .site-logo { display: block; width: auto; height: auto; max-width: min(145px, 41vw); max-height: 54px; object-fit: contain; }
 .wordmark > .custom-wordmark { font-size: clamp(1.3rem, 2.3vw, 2.35rem); line-height: 1; max-width: min(190px, 48vw); overflow-wrap: anywhere; }
-.hero-controls { position: absolute; z-index: 4; inset: auto auto max(1.4rem, env(safe-area-inset-bottom)) 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .4rem; max-width: calc(100% - 8.5rem); }
-.hero-pause, .hero-indicators button { display: grid; place-items: center; height: 44px; }
-.hero-pause { width: 44px; flex: none; border: 1px solid #f6ead475; background: #20191284; color: #fff6e7; }
-.hero-pause:hover { background: #3e3226; }
-.hero-indicators { min-width: 0; display: flex; gap: .25rem; overflow: auto; padding-inline: 3px; scrollbar-width: none; }
-.hero-indicators button { flex: 0 0 28px; }
-.hero-indicators button span { display: block; width: 85%; height: 2px; background: #fff6e77d; }
-.hero-indicators button[aria-current] span, .hero-indicators button:hover span { background: #fff6e7; }
-.hero-indicators button:focus-visible { outline-offset: -2px; }
 .hero-swiper { touch-action: pan-y; }
 .editorial-collections { --editorial-gap: clamp(.8rem, 1.7vw, 1.75rem); }
 .editorial-lead { --lead-photo-height: clamp(380px, 44vw, 760px); display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--editorial-gap); }
@@ -286,5 +277,4 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .editorial-companion > :only-child { grid-column: 1 / -1; }
   .editorial-companion .occasion-card { grid-template-rows: clamp(135px, 40vw, 280px) auto; align-self: start; }
   .editorial-rest .occasion-photo { height: clamp(170px, 55vw, 430px); }
-  .hero-controls { max-width: calc(100% - 7.5rem); }
 }
