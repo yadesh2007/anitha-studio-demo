@@ -14,8 +14,10 @@ const ClientGallery = lazy(() => import('./pages/Stories').then(module => ({ def
 
 function PageTransition({ children, initialPage }: { children: React.ReactNode; initialPage: boolean }) {
   const reduced = useReducedMotion()
-  return <m.div initial={reduced || initialPage ? false : { opacity: .65 }} animate={{ opacity: 1 }}
-    transition={{ duration: reduced ? 0 : .28 }}>{children}</m.div>
+  return <div className="press-page">
+    {!reduced && !initialPage && <m.div aria-hidden="true" className="press-page-curtain" initial={{ scaleY: 1 }} animate={{ scaleY: 0 }} transition={{ duration: .49, ease: [.22, .72, .2, 1] }} />}
+    <m.div initial={reduced || initialPage ? false : { y: 11, opacity: .8 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : .45 }}>{children}</m.div>
+  </div>
 }
 
 export function App() {
@@ -29,7 +31,6 @@ export function App() {
   const { events: occasions, loading } = usePublicCatalog()
   const profile = useStudioProfile()
   const collection = occasions.find(item => path === `/portfolio/${item.slug}`)
-  const overlay = path === '/' || /^\/portfolio\/[^/]+$/i.test(path)
 
   useLayoutEffect(() => {
     const moved = previous.current.pathname !== pathname || previous.current.hash !== hash
@@ -93,8 +94,8 @@ export function App() {
 
   return <MotionConfig reducedMotion="user">
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <Navbar overlay={overlay} />
-    <main id="main-content" tabIndex={-1}>
+    <Navbar />
+    <main id="main-content" className="press-main" tabIndex={-1}>
       <LazyMotion features={domAnimation}>
         <PageTransition key={pathname} initialPage={initialPage.current.key === location.key}>
           <Routes location={location}>

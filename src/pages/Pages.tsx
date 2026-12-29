@@ -3,16 +3,17 @@ import { Link, useParams } from 'react-router-dom'
 import { BookingForm } from '../components/BookingForm'
 import { ContactLinks, StudioAddress } from '../components/Footer'
 import { MasonryGallery, PortfolioGrid } from '../components/Galleries'
-import { HeroSlideshow } from '../components/HeroSlideshow'
+import { ContactPrint } from '../components/ContactPrint'
+import { PhotoExhibition } from '../components/PhotoExhibition'
 import { ResponsivePhoto } from '../components/ResponsivePhoto'
 import { PhotoSearch } from '../components/PhotoSearch'
 import { useEventPhotos, usePhotos, usePublicCatalog, useStudioProfile } from '../photos/PhotoCatalog'
 
 function BookingCallout() {
-  return <section className="booking-callout">
-    <div className="frame callout-inner">
-      <div><h2>Ready to tell your story?</h2><p>Tell us what you have in mind.</p></div>
-      <Link to="/contact#booking" className="button button-outline">Book Now <ArrowUpRight size={17} /></Link>
+  return <section className="press-booking">
+    <div className="press-frame">
+      <h2>Tell us <em>your story.</em></h2>
+      <Link to="/contact#booking" className="press-link">Make an enquiry <ArrowUpRight size={20} /></Link>
     </div>
   </section>
 }
@@ -21,31 +22,36 @@ export function Home() {
   const studio = useStudioProfile()
   const heroPhotos = usePhotos('home-hero')
   const highlights = usePhotos('home-highlights')
+  const [space] = usePhotos('about-studio')
+  const [team] = usePhotos('about-team')
   const { events, settings } = usePublicCatalog()
   const featured = events.slice(0, settings.featuredCount)
   return <>
-    <HeroSlideshow key={JSON.stringify(heroPhotos.map(photo => photo.src))} heroPhotos={heroPhotos} slideSeconds={settings.slideSeconds} events={events} />
-    <section id="studio-introduction" className="studio-intro">
-      <span className="gold-rule" aria-hidden="true" />
-      <h2>The moments that stay.</h2>
-      <p>{studio.introduction}</p>
+    <ContactPrint key={JSON.stringify(heroPhotos.map(photo => photo.src))} heroPhotos={heroPhotos} slideSeconds={settings.slideSeconds} events={events} locality={studio.locality} />
+    <PhotoExhibition events={featured} />
+    <section id="studio-introduction" className="approach-story press-frame">
+      <div className="approach-text">
+        <h2 className="press-heading"><span>Our approach</span><span><em>to photography.</em></span></h2>
+        <p>{studio.introduction}</p>
+        <Link className="press-link" to="/about">Meet the studio <ArrowUpRight size={17} /></Link>
+      </div>
+      {(team || space) && <figure className="approach-portrait reveal-print"><ResponsivePhoto photo={(team ?? space)!} sizes="(max-width: 700px) 88vw, 49vw" /></figure>}
+      {team && space && <figure className="approach-detail reveal-print from-side"><ResponsivePhoto photo={space} sizes="(max-width: 700px) 52vw, 34vw" /></figure>}
     </section>
-    <section className="collections-section">
-      <div className="frame">
-        <div className="section-heading">
-          <h2>Explore the collections.</h2>
-          <Link className="text-link" to="/portfolio">View portfolio <ArrowRight size={17} /></Link>
+    {!!featured.length && <section className="press-gallery-stories">
+      <div className="press-frame">
+        <div className="press-section-head">
+          <h2 className="press-heading"><span>Occasion</span><span><em>stories.</em></span></h2>
+          <Link className="press-link" to="/portfolio">All collections <ArrowUpRight size={17} /></Link>
         </div>
         <PortfolioGrid occasions={featured} editorial />
       </div>
-    </section>
-    {settings.showHighlights && highlights.length > 0 && <section className="highlights-section">
-      <div className="frame highlights-layout">
-        <div className="highlight-copy"><h2>Selected <br />Highlights.</h2><span className="gold-rule" aria-hidden="true" />
+    </section>}
+    {settings.showHighlights && highlights.length > 0 && <section className="press-selected press-frame">
+        <div className="press-section-head"><h2 className="press-heading"><span>Selected</span><span><em>photographs.</em></span></h2>
           {highlights.some(photo => photo?.placeholder) && <p>Sample imagery for preview.</p>}
         </div>
-        <MasonryGallery photos={highlights} highlights />
-      </div>
+        <MasonryGallery photos={highlights} highlights story />
     </section>}
     {!!settings.films?.length && <section className="frame cinematic-film-promo"><div><h2>Celebrations in motion.</h2><p>Films and short stories from the studio.</p></div><Link className="text-link" to="/films">Watch films <ArrowRight size={17} /></Link></section>}
     <BookingCallout />
@@ -55,10 +61,9 @@ export function Home() {
 export function Portfolio() {
   const { events: occasions, loading, error } = usePublicCatalog()
   return <>
-    <section className="frame interior portfolio-page">
-      <div className="page-heading">
-        <span className="gold-rule" aria-hidden="true" />
-        <h1>Photography collections</h1>
+    <section className="press-frame interior press-portfolio">
+      <div className="press-portfolio-head">
+        <h1>Photography <em>collections</em></h1>
         <p>Choose an occasion to explore its gallery.</p>
         {occasions.some(({ cover }) => cover?.placeholder) &&
           <p className="sample-note">Sample imagery for preview. Services pending studio confirmation.</p>}
@@ -66,7 +71,7 @@ export function Portfolio() {
       {loading && <p role='status'>Loading collections…</p>}
       {error && <p role='status'>Collections are temporarily unavailable.</p>}
       <PhotoSearch />
-      <PortfolioGrid occasions={occasions} />
+      <PortfolioGrid occasions={occasions} editorial />
     </section>
     <BookingCallout />
   </>
@@ -83,25 +88,25 @@ export function OccasionGallery() {
   const gallery = result.photos
   const others = events.filter(item => item.slug !== occasion.slug).slice(0, 3)
   return <>
-    <section className="occasion-hero">
-      {occasion.cover && <ResponsivePhoto key={occasion.cover.src} photo={occasion.cover} priority className="occasion-hero-photo" />}
-      <div className="occasion-hero-copy frame">
-        <Link className="text-link" to="/portfolio"><ArrowLeft size={16} /> Back to portfolio</Link>
+    <section className="press-occasion press-frame" data-has-cover={Boolean(occasion.cover)}>
+      <div className="press-occasion-heading">
+        <Link className="press-link" to="/portfolio"><ArrowLeft size={16} /> Collections</Link>
         <h1>{occasion.name}</h1>
+        {occasion.description && <p className='collection-description'>{occasion.description}</p>}
+        {occasion.date && <p className='sample-note'><time dateTime={occasion.date}>{new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(occasion.date))}</time></p>}
       </div>
+      {occasion.cover && <figure className="press-occasion-cover"><ResponsivePhoto key={occasion.cover.src} photo={occasion.cover} priority sizes="(max-width: 700px) 95vw, 66vw" /></figure>}
     </section>
-    <section className="frame gallery-section" aria-label={`${occasion.name} gallery`}>
-      {occasion.description && <p className='collection-description'>{occasion.description}</p>}
-      {occasion.date && <p className='sample-note'><time dateTime={occasion.date}>{new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(occasion.date))}</time></p>}
+    <section className="press-frame press-event-photos" aria-label={`${occasion.name} gallery`}>
       {[occasion.cover, ...gallery].some(photo => photo?.placeholder) && <p className="sample-note">Sample imagery for preview.</p>}
       {gallery.length > 0
-        ? <MasonryGallery key={JSON.stringify(gallery.map(photo => photo.src))} photos={gallery} />
+        ? <MasonryGallery key={JSON.stringify(gallery.map(photo => photo.src))} photos={gallery} story />
         : <p>Photographs for this collection will be added soon.</p>}
     </section>
-    {others.length > 0 && <section className="related">
-      <div className="frame">
-        <div className="section-heading"><h2>Explore another occasion.</h2><Link className="text-link" to="/portfolio">All collections <ArrowRight size={17} /></Link></div>
-        <PortfolioGrid occasions={others} />
+    {others.length > 0 && <section className="press-gallery-stories">
+      <div className="press-frame">
+        <div className="press-section-head"><h2 className="press-heading"><span>More</span><span><em>occasions.</em></span></h2><Link className="press-link" to="/portfolio">All collections <ArrowRight size={17} /></Link></div>
+        <PortfolioGrid occasions={others} editorial />
       </div>
     </section>}
     <BookingCallout />
@@ -113,7 +118,7 @@ export function About() {
   const [space] = usePhotos('about-studio')
   const [photographer] = usePhotos('about-team')
   return <>
-    <section className="frame interior about-page">
+    <section className="press-frame interior about-page press-about">
       <div className="about-feature">
         <div className="about-copy"><span className="gold-rule" aria-hidden="true" /><h1>About {studio.name}</h1><p>{studio.introduction}</p></div>
         {space && <figure><ResponsivePhoto key={space.src} photo={space} priority sizes="(max-width: 759px) 90vw, 55vw" />

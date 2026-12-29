@@ -1,0 +1,119 @@
+.press-header[data-cinema="true"] { background: #1b1614; color: #f7eee2; }
+.press-header[data-cinema="true"] .press-header-inner { border-color: #d0b19152; }
+
+.print-hero {
+  --hero-header: 76px;
+  position: relative;
+  isolation: isolate;
+  min-height: max(470px, calc(100svh - var(--hero-header)));
+  padding: 0;
+  color: #fff7ed;
+  background: #1b1614;
+}
+.print-hero .print-panels { height: max(470px, calc(100svh - var(--hero-header))); align-items: stretch; gap: clamp(3px, .45vw, 7px); }
+.print-hero .print-panel { height: 100%; background: #332722; }
+.print-hero .print-select picture { clip-path: inset(1.4% 0 1.4%); }
+.print-hero .print-panel[data-active="true"] .print-select picture { clip-path: inset(0); }
+.print-hero .print-panel[data-active="true"] .print-select img { animation: cinema-breathe 13s var(--press-ease) both; }
+.print-hero::after {
+  content: ''; position: absolute; inset: 37% 0 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(transparent, #170e0b65 39%, #170e0be8 100%);
+}
+.print-masthead.press-frame {
+  position: absolute; z-index: 2; inset: auto 0 clamp(5.7rem, 18svh, 11.5rem);
+  display: block; margin-block: 0; pointer-events: none;
+}
+.print-masthead .press-link { pointer-events: auto; margin-top: clamp(.7rem, 2vh, 1.6rem); }
+.print-locality { margin-bottom: clamp(.55rem, 2vh, 1.45rem); text-transform: uppercase; letter-spacing: .15em; font-size: .69rem; font-weight: 700; }
+.print-masthead h1 { font-size: clamp(3.2rem, 8.8vw, 10rem); line-height: .77; letter-spacing: -.066em; }
+.print-masthead h1 span, .print-masthead h1 em { display: block; animation: cinema-type .85s var(--press-ease) both; }
+.print-masthead h1 em { color: #f3dac0; padding: .08em 0 .1em; animation-delay: .12s; }
+.print-hero .print-underlay { position: absolute; inset: auto 0 0; z-index: 2; margin-block: 0; min-height: 3.85rem; padding-block: .35rem; border-color: #fff5e76e; pointer-events: none; }
+.print-hero .print-panel-link { z-index: 3; bottom: 4.25rem; width: clamp(44px, 4.5vw, 62px); background: #1f1613db; color: #fff7ed; border: 1px solid #f7e7d985; }
+.print-hero .print-panel-link:is(:hover, :focus-visible) { color: #241813; background: #f7eee2; }
+@keyframes cinema-breathe { from { transform: scale(1.095); } to { transform: scale(1.01); } }
+@keyframes cinema-type {
+  from { transform: translateY(.38em); clip-path: inset(100% 0 -20%); opacity: .3; }
+  to { transform: translateY(0); clip-path: inset(-25% 0); opacity: 1; }
+}
+
+.photo-exhibition { --room-ink: #1b1614; --room-paper: #f5ebde; background: var(--room-ink); color: var(--room-paper); padding-top: clamp(3rem, 9vw, 9rem); }
+.exhibition-intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.05rem; padding-bottom: clamp(1.75rem, 5vw, 5.5rem); }
+.exhibition-intro .press-heading em { color: #d2aa89; }
+.exhibition-camera {
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(79vw, 560px);
+  gap: clamp(.55rem, 2vw, 1.6rem); padding-inline: max(1rem, 3.7vw);
+  padding-bottom: clamp(1.5rem, 6vw, 4.5rem); overflow-x: auto; scroll-snap-type: x mandatory;
+  scroll-padding-inline: max(1rem, 3.7vw);
+}
+.exhibition-frame { position: relative; display: block; min-width: 0; background: #46332a; color: inherit; aspect-ratio: 1.26; scroll-snap-align: start; }
+.exhibition-frame:nth-child(even) { margin-top: 1rem; }
+.exhibition-frame :is(picture, img) { display: block; width: 100%; height: 100%; }
+.exhibition-frame img { object-fit: cover; }
+.exhibition-label {
+  position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between;
+  gap: .75rem; padding: clamp(.7rem, 2vw, 1.65rem); padding-top: 2.6rem;
+  background: linear-gradient(transparent, #1c100cee);
+  font: 530 clamp(1.55rem, 3vw, 3.3rem)/.94 var(--font-serif);
+}
+.exhibition-label svg { flex: none; transition: transform .25s var(--press-ease); }
+.exhibition-frame:is(:hover, :focus-visible) .exhibition-label svg { transform: translate(3px,-3px); }
+.exhibition-frame:focus-visible { outline: 2px solid #f5ebde; outline-offset: -4px; }
+.exhibition-index { display: none; }
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .exhibition-runway[data-spatial="true"] { min-height: calc(100svh + (var(--room-count) - 1) * 61svh); }
+  .exhibition-runway[data-spatial="true"] .exhibition-stage {
+    position: sticky; top: 76px; height: calc(100svh - 76px); overflow: clip;
+    perspective: 1080px; perspective-origin: 50% 49%;
+    background: radial-gradient(ellipse at 50% 47%, #493329 0, #1b1614 75%);
+  }
+  .exhibition-runway[data-spatial="true"] .exhibition-camera {
+    position: absolute; inset: 0; display: grid; grid-auto-columns: auto; place-items: center;
+    padding: 0; overflow: visible; transform-style: preserve-3d; transition: transform .28s ease-out;
+  }
+  .exhibition-runway[data-spatial="true"] .exhibition-frame {
+    grid-area: 1 / 1; width: min(73vw, 1090px); height: 74%; margin: 0; aspect-ratio: auto;
+    transform-origin: center center; will-change: transform, opacity; visibility: hidden; pointer-events: none;
+    border: 1px solid #c8a38352;
+  }
+  .exhibition-runway[data-spatial="true"] .exhibition-frame[data-current="true"],
+  .exhibition-runway[data-spatial="true"] .exhibition-label { pointer-events: auto; }
+  .exhibition-runway[data-spatial="true"] .exhibition-frame img { filter: brightness(var(--room-exposure, 1)); }
+  .exhibition-runway[data-spatial="true"] .exhibition-frame:first-child { visibility: visible; }
+  .exhibition-runway[data-spatial="true"] .exhibition-frame[data-portrait="true"] { width: min(49vw, 600px); }
+  .exhibition-index { display: block; padding-top: clamp(2.4rem, 5vw, 5rem); }
+  .exhibition-index ul {
+    display: grid; grid-auto-flow: column; grid-auto-columns: clamp(205px, 24vw, 430px); gap: 1.2vw;
+    list-style: none; overflow-x: auto; scroll-snap-type: x proximity; padding-block: .5rem 1rem;
+  }
+  .exhibition-index li { scroll-snap-align: start; }
+  .exhibition-index li:nth-child(4n+2), .exhibition-index li:nth-child(4n+4) { transform: translateY(15px) rotate(-1deg); }
+  .exhibition-index li:nth-child(4n+3) { transform: translateY(19px) rotate(1deg); }
+  .exhibition-index a { display: block; padding-bottom: 1rem; }
+  .exhibition-index picture { display: block; overflow: hidden; aspect-ratio: 1.65 !important; }
+  .exhibition-index img { width: 100%; height: 100%; object-fit: cover; transition: transform .55s var(--press-ease); }
+  .exhibition-index a:hover img { transform: scale(1.065); }
+  .exhibition-index span { display: flex; align-items: center; justify-content: space-between; gap: .35rem; padding-top: .45rem; font-weight: 650; font-size: .81rem; }
+}
+
+.press-occasion[data-has-cover="true"] {
+  position: relative; isolation: isolate; display: grid; width: 100%;
+  min-height: clamp(470px, 77svh, 850px); color: #fff7ed; padding: 0;
+  grid-template-columns: 1fr; align-items: end; background: #332722;
+}
+.press-occasion[data-has-cover="true"] .press-occasion-heading { grid-area: 1/1; z-index: 2; width: min(100% - clamp(2rem, 7.4vw, 9rem), 1600px); margin-inline: auto; padding-bottom: clamp(1.2rem, 5vw, 4rem); }
+.press-occasion[data-has-cover="true"] .press-occasion-cover { position: absolute; inset: 0; aspect-ratio: auto; z-index: -2; }
+.press-occasion-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 36%, #1e110dd4 100%); pointer-events: none; }
+.press-occasion[data-has-cover="true"] .press-occasion-heading :is(p, time) { color: inherit; }
+
+@media (max-width: 760px) {
+  .print-hero { --hero-header: 64px; }
+  .print-masthead.press-frame { inset-block-end: clamp(6rem, 16vh, 9rem); }
+  .print-masthead h1 { font-size: clamp(2.55rem, 10.2vw, 5.2rem); line-height: .9; }
+  .print-hero .print-panel-link { bottom: 4rem; }
+  .exhibition-frame[data-portrait="true"] { aspect-ratio: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .print-hero :is(.print-select img, .print-masthead h1 span, .print-masthead h1 em) { animation: none !important; }
+}

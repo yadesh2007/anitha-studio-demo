@@ -1,59 +1,103 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, X } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { studio } from '../config/studio'
 import { usePhotos, usePublicCatalog, useStudioProfile } from '../photos/PhotoCatalog'
-
-const navItems = [
-  { to: '/', label: 'Home' }, { to: '/portfolio', label: 'Portfolio' },
-  { to: '/about', label: 'About' }, { to: '/contact', label: 'Contact' },
-]
+import { ResponsivePhoto } from './ResponsivePhoto'
 
 export function Wordmark() {
   const profile = useStudioProfile()
   const [logo] = usePhotos('studio-logo')
   const [missing, setMissing] = useState('')
-  return <Link className="wordmark" to="/" aria-label={`${profile.name} home`}>
-    {logo && missing !== logo.src ? <img className="site-logo" src={logo.small ?? logo.src} width={logo.width} height={logo.height} alt="" onError={() => setMissing(logo.src)} /> : profile.name === studio.name ? <><span>{studio.wordmark.primary}<span className="wordmark-dot">.</span></span><small>{studio.wordmark.secondary}</small></> : <span className="custom-wordmark">{profile.name}</span>}
+  return <Link className="wordmark" to="/" aria-label={profile.name + ' home'}>
+    {logo && missing !== logo.src
+      ? <img className="site-logo" src={logo.small ?? logo.src} width={logo.width} height={logo.height} alt="" onError={() => setMissing(logo.src)} />
+      : profile.name === studio.name ? <><span>Anitha <i>Studio</i></span></> : <span className="custom-wordmark">{profile.name}</span>}
   </Link>
 }
 
-export function Navbar({ overlay }: { overlay: boolean }) {
-  const { settings } = usePublicCatalog()
-  const items = settings.films?.length ? [...navItems.slice(0, 2), { to: '/films', label: 'Films' }, ...navItems.slice(2)] : navItems
+export function Navbar() {
+  const { events, settings } = usePublicCatalog()
+  const [hero] = usePhotos('home-hero')
+  const [studioPhoto] = usePhotos('about-studio')
+  const [highlight] = usePhotos('home-highlights')
   const { pathname, hash } = useLocation()
-  const [scrolled, setScrolled] = useState(false)
-  const [menu, setMenu] = useState<string | null>(null)
-  const locationKey = pathname + hash
-  const open = menu === locationKey
+  const [open, setOpen] = useState(false)
+  const [closing, setClosing] = useState(false)
+  const [selected, setSelected] = useState('/portfolio')
+  const drawer = useRef<HTMLDialogElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const returnFocus = useRef(true)
+  const cover = events.find(event => event.cover)?.cover
+  const items = [
+    { to: '/', label: 'Home', photo: hero },
+    { to: '/portfolio', label: 'Collections', photo: cover },
+    ...(settings.films?.length ? [{ to: '/films', label: 'Films', photo: highlight }] : []),
+    { to: '/about', label: 'The studio', photo: studioPhoto },
+    { to: '/contact', label: 'Enquire', photo: highlight },
+  ]
+  const active = items.find(item => item.to === selected)
+  const preview = active?.photo ?? cover ?? hero
+
+  function close(restore = true) {
+    if (!drawer.current?.open) return
+    returnFocus.current = restore
+    window.clearTimeout(timer.current)
+    if (!restore || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      drawer.current.close()
+      return
+    }
+    setClosing(true)
+    timer.current = window.setTimeout(() => drawer.current?.close(), 310)
+  }
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 28)
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
-  }, [])
+    if (drawer.current?.open) {
+      returnFocus.current = false
+      window.clearTimeout(timer.current)
+      drawer.current.close()
+    }
+  }, [pathname, hash])
 
-  return (
-    <header className={`site-header ${!overlay || scrolled || open ? 'solid' : ''}`}
-      onKeyDown={event => { if (open && event.key === 'Escape') { setMenu(null); toggle.current?.focus() } }}>
-      <div className="nav-inner">
-        <Wordmark />
-        <button ref={toggle} className="nav-toggle icon-button" type="button" aria-expanded={open} aria-controls="main-navigation"
-          aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setMenu(open ? null : locationKey)}>
-          {open ? <X size={23} /> : <Menu size={24} />}
+  useEffect(() => {
+    if (!open) return
+    const before = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = before; window.clearTimeout(timer.current) }
+  }, [open])
+
+  return <>
+    <header className="press-header" data-cinema={pathname === '/'}>
+      <div className="press-frame press-header-inner">
+        <button ref={toggle} className="press-menu-trigger" type="button" aria-haspopup="dialog" aria-expanded={open} aria-controls="editorial-menu"
+          onClick={() => { setSelected('/portfolio'); returnFocus.current = true; drawer.current?.showModal(); setOpen(true) }}>
+          <span className="press-menu-lines" aria-hidden="true"><i /><i /></span> Menu
         </button>
-        <nav id="main-navigation" aria-label="Main navigation" className={open ? 'is-open' : ''}>
-          {items.map(({ to, label }) => (
-            <NavLink key={to} to={to} end={to === '/'} onClick={() => setMenu(null)}>{label}</NavLink>
-          ))}
-          <Link className="button nav-book mobile-book" to="/contact#booking" onClick={() => setMenu(null)}>Book Now <ArrowDownRight size={15} /></Link>
-        </nav>
-        <Link className="button nav-book desktop-book" to="/contact#booking">Book Now <ArrowUpRight size={15} /></Link>
+        <Wordmark />
+        <Link to="/contact#booking" className="press-link press-enquire">Enquire <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
     </header>
-  )
+    <dialog className={closing ? 'press-menu is-closing' : 'press-menu'} id="editorial-menu" ref={drawer} aria-label="Studio menu"
+      onClose={() => { setOpen(false); setClosing(false); if (returnFocus.current) toggle.current?.focus() }}
+      onCancel={event => { event.preventDefault(); close() }}>
+      <div className="press-menu-bar press-frame">
+        <span>{settings.profile.name}</span>
+        <button type="button" autoFocus onClick={() => close()}><X size={21} aria-hidden="true" /> Close</button>
+      </div>
+      <div className="press-menu-content press-frame">
+        <nav aria-label="Main navigation">
+          {items.map((item, index) => <NavLink key={item.to} to={item.to} end={item.to === '/'} style={{ animationDelay: index * 55 + 'ms' }}
+            onFocus={() => setSelected(item.to)} onPointerEnter={() => setSelected(item.to)} onClick={() => close(false)}>
+            <span>{item.label}</span><ArrowUpRight size={24} aria-hidden="true" />
+          </NavLink>)}
+          <Link className="press-menu-client" to="/client" onClick={() => close(false)}>Client gallery <ArrowUpRight size={14} /></Link>
+        </nav>
+        {open && preview && <figure className="press-menu-preview" key={preview.src}>
+          <ResponsivePhoto photo={preview} sizes="40vw" />
+          <figcaption>{active?.label}</figcaption>
+        </figure>}
+      </div>
+    </dialog>
+  </>
 }
-
-

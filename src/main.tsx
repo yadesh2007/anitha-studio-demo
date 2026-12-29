@@ -8,6 +8,8 @@ import 'swiper/css'
 import 'swiper/css/effect-fade'
 import 'swiper/css/zoom'
 import './styles.css'
+import './editorial.css'
+import './exhibition.css'
 import { App } from './App'
 import { PhotoCatalogProvider } from './photos/PhotoCatalog'
 

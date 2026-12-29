@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Download, Film, X } from 'lucide-react'
+import { ArrowUpRight, Download, Film, Play, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { MasonryGallery } from '../components/Galleries'
 import type { StudioFilm } from '../config/cms'
@@ -26,7 +26,8 @@ export function Films() {
 
   function tile(film: StudioFilm) {
     return <button className="film-tile" key={film.id} onClick={() => open(film)} type="button">
-      <span className="film-poster">{film.poster ? <img src={film.poster} alt="" loading="lazy" /> : <Film size={32} aria-hidden="true" />}</span>
+      <span className="film-poster">{film.poster ? <img src={film.poster} alt="" loading="lazy" /> : <Film size={32} aria-hidden="true" />}
+        <span className="press-film-play"><Play size={17} fill="currentColor" aria-hidden="true" /></span></span>
       <span className="film-title">{film.title}<ArrowUpRight size={18} aria-hidden="true" /></span>
     </button>
   }
