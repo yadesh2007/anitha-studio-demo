@@ -29,8 +29,8 @@
 .print-masthead h1 span, .print-masthead h1 em { display: block; animation: cinema-type .85s var(--press-ease) both; }
 .print-masthead h1 em { color: #f3dac0; padding: .08em 0 .1em; animation-delay: .12s; }
 .print-hero .print-underlay { position: absolute; inset: auto 0 0; z-index: 2; margin-block: 0; min-height: 3.85rem; padding-block: .35rem; border-color: #fff5e76e; pointer-events: none; }
-.print-hero .print-panel-link { z-index: 3; bottom: 4.25rem; width: clamp(44px, 4.5vw, 62px); background: #1f1613db; color: #fff7ed; border: 1px solid #f7e7d985; }
-.print-hero .print-panel-link:is(:hover, :focus-visible) { color: #241813; background: #f7eee2; }
+.print-caption a { display: flex; align-items: center; min-height: 44px; pointer-events: auto; text-underline-offset: .15em; }
+.print-caption a:is(:hover, :focus-visible) { text-decoration: underline; }
 @keyframes cinema-breathe { from { transform: scale(1.095); } to { transform: scale(1.01); } }
 @keyframes cinema-type {
   from { transform: translateY(.38em); clip-path: inset(100% 0 -20%); opacity: .3; }
@@ -111,7 +111,6 @@
   .print-hero { --hero-header: 64px; }
   .print-masthead.press-frame { inset-block-end: clamp(6rem, 16vh, 9rem); }
   .print-masthead h1 { font-size: clamp(2.55rem, 10.2vw, 5.2rem); line-height: .9; }
-  .print-hero .print-panel-link { bottom: 4rem; }
   .exhibition-frame[data-portrait="true"] { aspect-ratio: 1; }
 }
 @media (prefers-reduced-motion: reduce) {

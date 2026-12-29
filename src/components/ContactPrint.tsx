@@ -84,14 +84,15 @@ export function ContactPrint({ heroPhotos, slideSeconds, events, locality }: {
               <ResponsivePhoto photo={photo} priority={start + offset === 0} eager
                 sizes={selected ? '(max-width: 760px) 1050px, 82vw' : '(max-width: 760px) 180px, 24vw'} />
             </button>
-            {selected && <Link className="print-panel-link" to={item.event ? `/portfolio/${item.event.slug}` : '/portfolio'} aria-label={item.event ? `Open ${item.event.name}` : 'Open the portfolio'}><ArrowUpRight size={21} /></Link>}
           </div>
         })}
       </div>
       <div className="print-underlay press-frame">
         <div className="print-caption" aria-live={focused ? 'polite' : 'off'}>
           <AnimatePresence initial={false} mode="wait">
-            <m.span key={active?.id} initial={reduced ? false : { y: 28, opacity: .45 }} animate={{ y: 0, opacity: 1 }} exit={reduced ? undefined : { y: -20, opacity: 0 }} transition={{ duration: reduced ? 0 : .23 }}>{current?.name}</m.span>
+            <m.span key={active?.id} initial={reduced ? false : { y: 28, opacity: .45 }} animate={{ y: 0, opacity: 1 }} exit={reduced ? undefined : { y: -20, opacity: 0 }} transition={{ duration: reduced ? 0 : .23 }}>
+              <Link to={current?.event ? `/portfolio/${current.event.slug}` : '/portfolio'}>{current?.name}</Link>
+            </m.span>
           </AnimatePresence>
           {active?.caption && active.caption !== current?.name && <small>{active.caption}</small>}
         </div>
