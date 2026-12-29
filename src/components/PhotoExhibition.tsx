@@ -14,6 +14,7 @@ export function PhotoExhibition({ events }: { events: EventSummary[] }) {
   const runway = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const count = rooms.length
+  const roomKeys = rooms.map(({ slug }) => slug).join('/')
 
   useEffect(() => {
     const track = runway.current
@@ -98,13 +99,12 @@ export function PhotoExhibition({ events }: { events: EventSummary[] }) {
       viewport.removeEventListener('pointermove', point)
       viewport.removeEventListener('pointerleave', resetTilt)
     }
-  }, [count])
+  }, [count, roomKeys])
 
   if (!count) return null
-  return <>
-    <section className="photo-exhibition" aria-labelledby="exhibition-title">
+  return <section className="photo-exhibition" aria-labelledby="exhibition-title">
       <div className="exhibition-intro press-frame">
-        <h2 id="exhibition-title" className="press-heading"><span>The viewing</span><span><em>rooms.</em></span></h2>
+        <h2 id="exhibition-title" className="press-heading"><span>The viewing</span>{' '}<span><em>rooms.</em></span></h2>
         <Link className="press-link" to="/portfolio">Explore every collection <ArrowUpRight size={17} /></Link>
       </div>
       <div className="exhibition-runway" data-spatial={count > 1} ref={runway} style={{ '--room-count': count } as CSSProperties}>
@@ -117,16 +117,5 @@ export function PhotoExhibition({ events }: { events: EventSummary[] }) {
           </div>
         </div>
       </div>
-    </section>
-    {count > 1 && <section className="exhibition-index press-frame" aria-label="Viewing room index">
-      <ul>
-        {rooms.map(({ slug, name, cover }) => <li key={slug}>
-          <Link to={`/portfolio/${slug}`}>
-            <ResponsivePhoto key={cover.src} photo={cover} variant="thumbnail" sizes="250px" />
-            <span>{name}<ArrowUpRight size={15} aria-hidden="true" /></span>
-          </Link>
-        </li>)}
-      </ul>
-    </section>}
-  </>
+  </section>
 }

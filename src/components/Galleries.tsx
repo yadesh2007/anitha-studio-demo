@@ -16,32 +16,35 @@ export function OccasionCard({ occasion, sizes = '(max-width: 559px) 47vw, (max-
   </Link>
 }
 
-export function PortfolioGrid({ occasions, editorial = false }: { occasions: DisplayOccasion[]; editorial?: boolean }) {
+export function PortfolioGrid({ occasions, editorial = false, sizes = '(max-width: 700px) 90vw, 68vw' }: {
+  occasions: DisplayOccasion[]; editorial?: boolean; sizes?: string
+}) {
   if (!editorial) return <div className="portfolio-grid">{occasions.map(occasion => <OccasionCard key={occasion.slug} occasion={occasion} />)}</div>
 
   const illustrated = occasions.filter(occasion => occasion.cover)
   const withoutCovers = occasions.filter(occasion => !occasion.cover)
   return <div className="press-collections">
     <div className="press-collection-grid">{illustrated.map(occasion =>
-      <OccasionCard key={occasion.slug} occasion={occasion} sizes="(max-width: 700px) 90vw, 68vw" />)}</div>
+      <OccasionCard key={occasion.slug} occasion={occasion} sizes={sizes} />)}</div>
     {!!withoutCovers.length && <ul className="editorial-collection-links">{withoutCovers.map(occasion => <li key={occasion.slug}>
       <Link to={`/portfolio/${occasion.slug}`}>{occasion.name}<ArrowUpRight size={18} aria-hidden="true" /></Link>
     </li>)}</ul>}
   </div>
 }
 
-export function MasonryGallery({ photos, highlights = false, story = false }: { photos: Photo[]; highlights?: boolean; story?: boolean }) {
+export function MasonryGallery({ photos, strip = false, story = false }: { photos: Photo[]; strip?: boolean; story?: boolean }) {
   const [current, setCurrent] = useState<number | null>(null)
   const [visible, setVisible] = useState(24)
   const reduced = useReducedMotion()
   return <>
-    <div className={story ? `press-photo-sequence ${highlights ? 'selected-sequence' : ''}` : highlights ? 'highlight-grid' : 'masonry'}>
+    <div className={strip ? 'photo-strip press-frame' : story ? 'press-photo-sequence' : 'masonry'}
+      tabIndex={strip && photos.length > 1 ? 0 : undefined} aria-label={strip ? 'Browse selected photographs' : undefined} role={strip ? 'group' : undefined}>
       {photos.slice(0, visible).map((photo, i) => <m.button key={`${photo.src}-${i}`} type="button" className="gallery-item"
         aria-label={`View photograph: ${photo.alt}`} data-portrait={photo.height > photo.width}
-        initial={reduced || story ? false : { opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }}
+        initial={reduced || story || strip ? false : { opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '0px 0px 24px 0px' }} transition={{ duration: reduced ? 0 : .38 }}
         onClick={event => { event.currentTarget.focus({ preventScroll: true }); setCurrent(i) }}>
-        <ResponsivePhoto photo={photo} className={story ? 'reveal-print' : undefined} sizes={story ? '(max-width: 650px) 93vw, 66vw' : highlights ? '(max-width: 659px) 90vw, 35vw' : '(max-width: 559px) 90vw, (max-width: 929px) 45vw, 32vw'} />
+        <ResponsivePhoto photo={photo} className={story ? 'reveal-print' : undefined} sizes={strip ? '(max-width: 760px) 76vw, 54vw' : story ? '(max-width: 650px) 93vw, 66vw' : '(max-width: 559px) 90vw, (max-width: 929px) 45vw, 32vw'} />
         <span className="gallery-expand"><Maximize2 size={16} aria-hidden="true" /></span>
       </m.button>)}
     </div>

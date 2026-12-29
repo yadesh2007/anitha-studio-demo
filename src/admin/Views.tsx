@@ -55,7 +55,7 @@ export function Dashboard() {
 export function HomepagePhotos({ slides }: { slides: boolean }) {
   const { data } = useRecord<Overview>('/overview')
   return <><Heading title={slides ? 'Homepage Media' : 'Homepage Highlights'}
-    description={slides ? 'Choose featured photographs, write captions, and link slides to published collections.' : 'Choose the photographs featured in Selected Highlights.'} />
+    description={slides ? 'Choose featured photographs, write captions, and link slides to published collections.' : 'Arrange the homepage photo strip. With three or more distinct highlights, the first is used for the enquiry banner.'} />
     <section className="cms-box"><PhotoBoard key={String(slides)} section={slides ? 'home-hero' : 'home-highlights'} slides={slides} events={data?.events.filter(event => event.status === 'published')} /></section></>
 }
 

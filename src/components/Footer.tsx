@@ -39,16 +39,15 @@ export function Footer() {
   const studio = useStudioProfile()
   const hasPlaceholderPhotos = useHasSamplePhotos()
   return <footer className="footer">
-    <div className="frame">
+    <div className="press-frame">
       <div className="footer-grid">
-        <div><Wordmark /><p className="footer-location">Photography studio in {studio.locality}</p></div>
-        <div><h2>Visit the studio</h2><StudioAddress /></div>
-        <div><h2>Get in touch</h2><ContactLinks /></div>
+        <Wordmark />
+        <StudioAddress />
+        <ContactLinks />
       </div>
       <div className="footer-bottom">
         <p>© {new Date().getFullYear()} {studio.name}</p>
-        {hasPlaceholderPhotos && <p>Sample imagery for preview. Client photographs will be added later.</p>}
-        <Link to="/portfolio">Portfolio <ArrowUpRight size={13} /></Link>
+        {hasPlaceholderPhotos && <p>Sample imagery for preview.</p>}
       </div>
     </div>
   </footer>

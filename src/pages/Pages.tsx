@@ -8,12 +8,16 @@ import { PhotoExhibition } from '../components/PhotoExhibition'
 import { ResponsivePhoto } from '../components/ResponsivePhoto'
 import { PhotoSearch } from '../components/PhotoSearch'
 import { useEventPhotos, usePhotos, usePublicCatalog, useStudioProfile } from '../photos/PhotoCatalog'
+import type { Photo } from '../config/galleries'
 
-function BookingCallout() {
-  return <section className="press-booking">
+function BookingCallout({ photo, cinematic = false }: { photo?: Photo; cinematic?: boolean }) {
+  return <section className={cinematic ? 'press-booking home-enquiry' : 'press-booking'}>
+    {photo && <div className="home-enquiry-media" aria-hidden="true">
+      <ResponsivePhoto key={photo.src} photo={photo} sizes="100vw" />
+    </div>}
     <div className="press-frame">
       <h2>Tell us <em>your story.</em></h2>
-      <Link to="/contact#booking" className="press-link">Make an enquiry <ArrowUpRight size={20} /></Link>
+      <Link to="/contact#booking" className={cinematic ? 'home-enquiry-link' : 'press-link'}>Make an enquiry <ArrowUpRight size={18} aria-hidden="true" /></Link>
     </div>
   </section>
 }
@@ -25,10 +29,36 @@ export function Home() {
   const [space] = usePhotos('about-studio')
   const [team] = usePhotos('about-team')
   const { events, settings } = usePublicCatalog()
-  const featured = events.slice(0, settings.featuredCount)
+  const displayed = new Set(heroPhotos.map(photo => photo.src))
+  const collections = events.filter(event => {
+    if (event.status !== 'published' || !event.cover || displayed.has(event.cover.src)) return false
+    displayed.add(event.cover.src)
+    return true
+  })
+  const roomCount = Math.min(settings.featuredCount, Math.max(2, collections.length - 2))
+  const rooms = collections.slice(0, roomCount)
+  const stories = collections.slice(roomCount, roomCount + 4)
+  const visibleSources = new Set([...heroPhotos.map(photo => photo.src), ...[...rooms, ...stories].map(event => event.cover?.src)])
+  const featured = highlights.filter(photo => {
+    if (visibleSources.has(photo.src)) return false
+    visibleSources.add(photo.src)
+    return true
+  })
+  const spareCover = collections[rooms.length + stories.length]?.cover
+  const enquiry = featured.length > 2 ? featured[0] : spareCover ?? heroPhotos.at(-1) ?? featured[0]
+  const selected = featured.filter(photo => photo.src !== enquiry?.src)
   return <>
     <ContactPrint key={JSON.stringify(heroPhotos.map(photo => photo.src))} heroPhotos={heroPhotos} slideSeconds={settings.slideSeconds} events={events} locality={studio.locality} />
-    <PhotoExhibition events={featured} />
+    <PhotoExhibition events={rooms} />
+    {!!stories.length && <section className="story-collections" aria-labelledby="occasion-stories-title">
+      <div className="press-frame">
+        <div className="press-section-head">
+          <h2 id="occasion-stories-title" className="press-heading"><span>Occasion</span>{' '}<span><em>stories.</em></span></h2>
+          <Link className="press-link" to="/portfolio">All collections <ArrowUpRight size={17} /></Link>
+        </div>
+        <PortfolioGrid occasions={stories} editorial sizes="(max-width: 760px) 58vw, 57vw" />
+      </div>
+    </section>}
     <section id="studio-introduction" className="approach-story press-frame">
       <div className="approach-text">
         <h2 className="press-heading"><span>Our approach</span><span><em>to photography.</em></span></h2>
@@ -38,23 +68,14 @@ export function Home() {
       {(team || space) && <figure className="approach-portrait reveal-print"><ResponsivePhoto photo={(team ?? space)!} sizes="(max-width: 700px) 88vw, 49vw" /></figure>}
       {team && space && <figure className="approach-detail reveal-print from-side"><ResponsivePhoto photo={space} sizes="(max-width: 700px) 52vw, 34vw" /></figure>}
     </section>
-    {!!featured.length && <section className="press-gallery-stories">
-      <div className="press-frame">
-        <div className="press-section-head">
-          <h2 className="press-heading"><span>Occasion</span><span><em>stories.</em></span></h2>
-          <Link className="press-link" to="/portfolio">All collections <ArrowUpRight size={17} /></Link>
+    {settings.showHighlights && selected.length > 0 && <section className="press-selected" aria-labelledby="selected-photographs-title">
+        <div className="press-section-head press-frame"><h2 id="selected-photographs-title" className="press-heading"><span>Selected</span>{' '}<span><em>photographs.</em></span></h2>
+          {selected.some(photo => photo.placeholder) && <p>Sample imagery for preview.</p>}
         </div>
-        <PortfolioGrid occasions={featured} editorial />
-      </div>
-    </section>}
-    {settings.showHighlights && highlights.length > 0 && <section className="press-selected press-frame">
-        <div className="press-section-head"><h2 className="press-heading"><span>Selected</span><span><em>photographs.</em></span></h2>
-          {highlights.some(photo => photo?.placeholder) && <p>Sample imagery for preview.</p>}
-        </div>
-        <MasonryGallery photos={highlights} highlights story />
+        <MasonryGallery photos={selected} strip />
     </section>}
     {!!settings.films?.length && <section className="frame cinematic-film-promo"><div><h2>Celebrations in motion.</h2><p>Films and short stories from the studio.</p></div><Link className="text-link" to="/films">Watch films <ArrowRight size={17} /></Link></section>}
-    <BookingCallout />
+    <BookingCallout photo={enquiry} cinematic />
   </>
 }
 
