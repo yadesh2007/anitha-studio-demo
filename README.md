@@ -62,6 +62,16 @@ The GitHub Pages build uses bundled sample photographs and routes. It runs witho
 
 Use **Website Settings** to replace the logo, edit the studio's public contact information and About copy, and set the homepage slideshow timing. Logo uploads and replacements save when their upload completes. Use **Save settings** to publish the text and slideshow settings. The **Studio & Team Photos** link opens the About page photo manager.
 
+**Homepage Media** controls featured image order, captions, and links to published collections. Visitors can use the photograph previews or swipe between images. Automatic transitions respect the system's reduced-motion preference.
+
+**Films and Reels** accepts studio-approved, browser-playable HTTPS MP4 or WebM URLs. Add an optional HTTPS poster image, choose a format, and preview before publishing. Use a provider that supports video seeking and keep approved copies on that provider. The public navigation and homepage film entry appear after the first publication. Films play on request.
+
+**Find photographs** matches words against published event names, descriptions, photograph alt text, and staff-supplied tags. Edit tags from **Event Galleries → Edit → Search tags**. Search returns up to 36 photo matches and has no paid service dependency. GitHub Pages uses the bundled sample catalog.
+
+**Private Galleries** uses the Netlify deployment. Mark a gallery **Private**, upload its photographs through the admin, then create a link valid for 1 to 720 hours. Share the link privately. Creating another link replaces the prior one, and **Revoke** ends access for both the original link and sessions opened with it. There is one active link per gallery. Anyone holding that link can use it until expiry or revocation. Recipients can download the optimized files stored by the site. Use newly uploaded files for confidential work. Files and copies that were previously distributed publicly remain outside the gallery's access controls.
+
+Anitha AI and the photography planner are on hold. The site has no AI requests, credentials, usage charges, or biometric collection. The optional film feature uses the studio's chosen video host and may incur that host's bandwidth charges. The website continues to use the existing Netlify hosting and storage plan.
+
 The browser converts JPEG, PNG, WebP, and AVIF uploads to web-sized WebP and removes embedded metadata. The API checks the image and the administrator role before accepting uploads. Netlify Blobs stores the photographs and catalog across deploys. Existing photo blobs and the original catalog are read in place. The first edit copies the existing section manifest and default event metadata into the versioned catalog atomically. Existing routes, covers, photos, and explicit empty sections are preserved. The earlier catalog is retained. Production checks should read existing data only. Use isolated local storage for test uploads and deletes.
 
 ### Add or transfer administrator access

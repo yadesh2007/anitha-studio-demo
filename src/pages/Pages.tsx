@@ -5,6 +5,7 @@ import { ContactLinks, StudioAddress } from '../components/Footer'
 import { MasonryGallery, PortfolioGrid } from '../components/Galleries'
 import { HeroSlideshow } from '../components/HeroSlideshow'
 import { ResponsivePhoto } from '../components/ResponsivePhoto'
+import { PhotoSearch } from '../components/PhotoSearch'
 import { useEventPhotos, usePhotos, usePublicCatalog, useStudioProfile } from '../photos/PhotoCatalog'
 
 function BookingCallout() {
@@ -23,7 +24,7 @@ export function Home() {
   const { events, settings } = usePublicCatalog()
   const featured = events.slice(0, settings.featuredCount)
   return <>
-    <HeroSlideshow key={JSON.stringify(heroPhotos.map(photo => photo.src))} heroPhotos={heroPhotos} slideSeconds={settings.slideSeconds} />
+    <HeroSlideshow key={JSON.stringify(heroPhotos.map(photo => photo.src))} heroPhotos={heroPhotos} slideSeconds={settings.slideSeconds} events={events} />
     <section id="studio-introduction" className="studio-intro">
       <span className="gold-rule" aria-hidden="true" />
       <h2>The moments that stay.</h2>
@@ -46,6 +47,7 @@ export function Home() {
         <MasonryGallery photos={highlights} highlights />
       </div>
     </section>}
+    {!!settings.films?.length && <section className="frame cinematic-film-promo"><div><h2>Celebrations in motion.</h2><p>Films and short stories from the studio.</p></div><Link className="text-link" to="/films">Watch films <ArrowRight size={17} /></Link></section>}
     <BookingCallout />
   </>
 }
@@ -63,6 +65,7 @@ export function Portfolio() {
       </div>
       {loading && <p role='status'>Loading collections…</p>}
       {error && <p role='status'>Collections are temporarily unavailable.</p>}
+      <PhotoSearch />
       <PortfolioGrid occasions={occasions} />
     </section>
     <BookingCallout />

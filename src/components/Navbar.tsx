@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { studio } from '../config/studio'
-import { usePhotos, useStudioProfile } from '../photos/PhotoCatalog'
+import { usePhotos, usePublicCatalog, useStudioProfile } from '../photos/PhotoCatalog'
 
 const navItems = [
   { to: '/', label: 'Home' }, { to: '/portfolio', label: 'Portfolio' },
@@ -19,6 +19,8 @@ export function Wordmark() {
 }
 
 export function Navbar({ overlay }: { overlay: boolean }) {
+  const { settings } = usePublicCatalog()
+  const items = settings.films?.length ? [...navItems.slice(0, 2), { to: '/films', label: 'Films' }, ...navItems.slice(2)] : navItems
   const { pathname, hash } = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const [menu, setMenu] = useState<string | null>(null)
@@ -43,7 +45,7 @@ export function Navbar({ overlay }: { overlay: boolean }) {
           {open ? <X size={23} /> : <Menu size={24} />}
         </button>
         <nav id="main-navigation" aria-label="Main navigation" className={open ? 'is-open' : ''}>
-          {navItems.map(({ to, label }) => (
+          {items.map(({ to, label }) => (
             <NavLink key={to} to={to} end={to === '/'} onClick={() => setMenu(null)}>{label}</NavLink>
           ))}
           <Link className="button nav-book mobile-book" to="/contact#booking" onClick={() => setMenu(null)}>Book Now <ArrowDownRight size={15} /></Link>

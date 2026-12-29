@@ -18,6 +18,9 @@ export const pageMetadata: Record<string, PageMetadata> = {
   '/portfolio': withImage(`Photography Collections | ${studio.name}`, 'Browse occasion-based galleries, from wedding photography to portraits, family celebrations and corporate events.'),
   '/about': withImage(`About | ${studio.name}`, 'Get to know Anitha Studio, a photography studio in Ambattur, Chennai, and read about its approach to photography.'),
   '/admin': { title: 'Photo Manager | Anitha Studio', description: 'Manage studio photography.', noindex: true },
+  '/films': withImage('Films & Reels | Anitha Studio', 'Watch published films and reels from Anitha Studio.'),
+  '/client': { title: 'Client Gallery | Anitha Studio', description: 'Open a studio client gallery.', noindex: true },
+  '/enquiry': withImage('Photography Enquiries | Anitha Studio', 'Prepare a photography enquiry for Anitha Studio.'),
   '/contact': withImage(`Contact & Booking | ${studio.name}`, 'Contact Anitha Studio by phone or WhatsApp, get directions to the Ambattur studio, or prepare a photography enquiry.'),
   ...Object.fromEntries(occasions.map(occasion => [`/portfolio/${occasion.slug}`, withImage(
     `${occasion.name} | ${studio.name}`, `Explore the ${occasion.name} collection and enquire with ${studio.name} in ${studio.locality}.`, occasion.cover,

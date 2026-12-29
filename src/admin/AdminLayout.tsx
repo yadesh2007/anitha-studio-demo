@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, House, Image, Images, Layers3, LogOut, Menu, Settings, Users, X } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Film, House, Image, Images, Layers3, Lock, LogOut, Menu, Settings, Users, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 
 const links = [
   { label: 'Dashboard', to: '/admin', icon: House },
-  { label: 'Homepage Slides', to: '/admin/slides', icon: Images },
+  { label: 'Homepage Media', to: '/admin/slides', icon: Images },
   { label: 'Homepage Highlights', to: '/admin/highlights', icon: Layers3 },
   { label: 'Event Galleries', to: '/admin/events', icon: CalendarDays },
   { label: 'Media Library', to: '/admin/media', icon: Image },
+  { label: 'Films and Reels', to: '/admin/films', icon: Film },
+  { label: 'Private Galleries', to: '/admin/private', icon: Lock },
   { label: 'Studio & Team Photos', to: '/admin/studio', icon: Users },
   { label: 'Website Settings', to: '/admin/settings', icon: Settings },
 ]

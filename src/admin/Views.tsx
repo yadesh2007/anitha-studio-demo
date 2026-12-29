@@ -25,7 +25,8 @@ export function Dashboard() {
     { label: 'Total events', value: data.events.length, icon: CalendarDays },
     { label: 'Total photographs', value: data.totalPhotos, icon: Image },
     { label: 'Published galleries', value: published, icon: CheckCircle2 },
-    { label: 'Draft galleries', value: data.events.length - (published ?? 0), icon: FileText },
+    { label: 'Draft galleries', value: data.events.filter(event => event.status === 'draft').length, icon: FileText },
+    { label: 'Private galleries', value: data.events.filter(event => event.status === 'private').length, icon: FileText },
     { label: 'Homepage slides', value: data.slideCount, icon: Images },
   ]
   return <>
@@ -52,9 +53,10 @@ export function Dashboard() {
 }
 
 export function HomepagePhotos({ slides }: { slides: boolean }) {
-  return <><Heading title={slides ? 'Homepage Slides' : 'Homepage Highlights'}
-    description={slides ? 'Manage the images and display order of your homepage slideshow.' : 'Choose the photographs featured in Selected Highlights.'} />
-    <section className="cms-box"><PhotoBoard key={String(slides)} section={slides ? 'home-hero' : 'home-highlights'} slides={slides} /></section></>
+  const { data } = useRecord<Overview>('/overview')
+  return <><Heading title={slides ? 'Homepage Media' : 'Homepage Highlights'}
+    description={slides ? 'Choose featured photographs, write captions, and link slides to published collections.' : 'Choose the photographs featured in Selected Highlights.'} />
+    <section className="cms-box"><PhotoBoard key={String(slides)} section={slides ? 'home-hero' : 'home-highlights'} slides={slides} events={data?.events.filter(event => event.status === 'published')} /></section></>
 }
 
 export function StudioPhotos() {

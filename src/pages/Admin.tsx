@@ -4,6 +4,7 @@ import { Link, Route, Routes } from 'react-router-dom'
 import { AdminLayout, Feedback, Loading } from '../admin/AdminLayout'
 import { CreateEvent, EventEditor, EventList, EventPreview } from '../admin/Events'
 import { Dashboard, HomepagePhotos, MediaLibrary, Settings, StudioPhotos } from '../admin/Views'
+import { ManageFilms, PrivateGalleries } from '../admin/Stories'
 import { api, reason as errorMessage, RequestError } from '../admin/api'
 import '../admin/admin.css'
 type Session =
@@ -103,6 +104,8 @@ export default function Admin() {
       <Route path="slides" element={<HomepagePhotos slides />} />
       <Route path="highlights" element={<HomepagePhotos slides={false} />} />
       <Route path="media" element={<MediaLibrary />} />
+      <Route path="films" element={<ManageFilms />} />
+      <Route path="private" element={<PrivateGalleries />} />
       <Route path="studio" element={<StudioPhotos />} />
       <Route path="settings" element={<Settings />} />
       <Route path="*" element={<p className="cms-box">This page was not found. <Link className="cms-link" to="/admin">Back to Dashboard</Link></p>} />

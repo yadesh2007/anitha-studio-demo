@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { occasions } from '../config/galleries'
 import { defaultEvents, defaultSettings, type PublicCollections } from '../config/cms'
 import { initialEntries, photoRoutes, photoSections, type PhotoEntry } from '../config/photoCatalog'
+import { searchPhotographs } from '../config/photoSearch'
 
 type CatalogState = PublicCollections & { loading: boolean; error: boolean }
 const empty: CatalogState = { catalog: {}, events: [], settings: defaultSettings, loading: true, error: false }
@@ -15,6 +16,7 @@ const bundled = {
   settings: defaultSettings,
 }
 const staticDemo = import.meta.env.VITE_STATIC_DEMO === 'true'
+export const searchSamplePhotographs = (query: string) => searchPhotographs(query, bundled.events, slug => bundled.catalog[`${slug}-gallery`] ?? [])
 
 export function PhotoCatalogProvider({ children }: { children: ReactNode }) {
   const [catalog, setCatalog] = useState<CatalogState>(() => staticDemo ? { ...bundled, loading: false, error: false } : empty)

@@ -5,6 +5,9 @@ export interface PhotoEntry extends Photo {
   createdAt?: string
   enabled?: boolean
   fingerprint?: string
+  caption?: string
+  eventSlug?: string
+  tags?: string[]
 }
 
 export interface PhotoSection {

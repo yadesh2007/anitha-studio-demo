@@ -97,6 +97,11 @@
 .cms-status { border-radius: 12px; padding: 3px 8px; font-size: 11px; font-weight: 800; white-space: nowrap; }
 .cms-status.published { color: #215633; background: #def0e2; }
 .cms-status.draft { color: #49554e; background: #eef1ed; }
+.cms-status.private { color: #6b4a26; background: #f5e8d5; }
+.cms-photo-fields { margin-top: .45rem; }
+.cms-photo-fields summary { color: var(--cms-green); cursor: pointer; font-size: .77rem; padding-block: .4rem; }
+.cms-media-row { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; border-bottom: 1px solid var(--cms-line); padding: .6rem 0; }
+.cms-film-preview { width: 100%; max-height: 50vh; }
 .cms-event-links { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; border-top: 1px solid var(--cms-line); padding-top: 9px; }
 .cms-event-links .cms-icon { margin-left: auto; }
 .cms-more { position: relative; flex: none; }

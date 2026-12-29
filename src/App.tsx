@@ -9,6 +9,8 @@ import { businessSchema, demoContactEnabled, phoneHref, studio } from './config/
 import { About, Contact, Home, NotFound, OccasionGallery, Portfolio } from './pages/Pages'
 
 const Admin = lazy(() => import('./pages/Admin'))
+const Films = lazy(() => import('./pages/Stories').then(module => ({ default: module.Films })))
+const ClientGallery = lazy(() => import('./pages/Stories').then(module => ({ default: module.ClientGallery })))
 
 function PageTransition({ children, initialPage }: { children: React.ReactNode; initialPage: boolean }) {
   const reduced = useReducedMotion()
@@ -101,6 +103,9 @@ export function App() {
             <Route path="/portfolio/:slug" element={<OccasionGallery />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/enquiry" element={<Navigate replace to="/contact#booking" />} />
+            <Route path="/films" element={<Suspense fallback={<p className="frame interior" role="status">Loading films…</p>}><Films /></Suspense>} />
+            <Route path="/client" element={<Suspense fallback={<p className="frame interior" role="status">Opening gallery…</p>}><ClientGallery /></Suspense>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </PageTransition>

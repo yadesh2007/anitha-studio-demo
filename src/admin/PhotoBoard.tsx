@@ -3,12 +3,13 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, ImagePlus, Trash2 } from 'lucide-react
 import { useLocation } from 'react-router-dom'
 import { ResponsivePhoto } from '../components/ResponsivePhoto'
 import type { PhotoEntry } from '../config/photoCatalog'
+import type { StudioEvent } from '../config/cms'
 import { Feedback, Loading } from './AdminLayout'
 import { api, moveItem, payload, reason, useRecord } from './api'
 import { UploadQueue } from './UploadQueue'
 
-export function PhotoBoard({ section, single = false, slides = false, setCover, onChange }: {
-  section: string; single?: boolean; slides?: boolean; setCover?: boolean; onChange?: () => void
+export function PhotoBoard({ section, single = false, slides = false, setCover, onChange, events = [] }: {
+  section: string; single?: boolean; slides?: boolean; setCover?: boolean; onChange?: () => void; events?: StudioEvent[]
 }) {
   const path = '/' + section
   const resource = useRecord<{ photos: PhotoEntry[] }>(path)
@@ -108,6 +109,22 @@ export function PhotoBoard({ section, single = false, slides = false, setCover, 
               <button className="cms-icon cms-delete" type="button" title="Delete photo" aria-label={`Delete ${photo.alt}`} disabled={working} onClick={() => remove([photo.id])}><Trash2 size={15} /></button>
             </div>
             {photo.enabled === false && <span className="cms-status draft">Disabled</span>}
+            {(slides || setCover) && <details className="cms-photo-fields">
+              <summary>{slides ? 'Caption and collection' : 'Search tags'}</summary>
+              <form key={JSON.stringify([photo.caption, photo.eventSlug, photo.tags])} className="cms-fields" onSubmit={event => {
+                event.preventDefault()
+                const fields = new FormData(event.currentTarget)
+                void update('PATCH', { action: 'details', id: photo.id, caption: String(fields.get('caption') ?? ''),
+                  eventSlug: String(fields.get('event') ?? ''), tags: String(fields.get('tags') ?? '').split(',').map(tag => tag.trim()).filter(Boolean) }, 'Photograph details saved.')
+              }}>
+                {slides && <label>Caption<input name="caption" maxLength={120} defaultValue={photo.caption} /></label>}
+                {slides && <label>Linked collection<select name="event" defaultValue={photo.eventSlug ?? ''}>
+                  <option value="">Main portfolio</option>{events.map(event => <option key={event.slug} value={event.slug}>{event.name}</option>)}
+                </select></label>}
+                {setCover && <label>Tags, separated by commas<input name="tags" maxLength={490} defaultValue={photo.tags?.join(', ')} /></label>}
+                <button className="cms-button small" type="submit" disabled={working}>Save details</button>
+              </form>
+            </details>}
           </div>
         </article>)}</div>
         {photos.length > visible && <button className="cms-button" type="button" onClick={() => setVisible(value => value + 36)}>Show more photos</button>}

@@ -16,7 +16,7 @@ const defaultDetails: EventDetails = { name: '', description: '', date: '', stat
 const eventPath = (slug: string) => '/admin/events/' + slug
 
 function Status({ status }: { status: StudioEvent['status'] }) {
-  return <span className={`cms-status ${status}`}>{status === 'published' ? 'Published' : 'Draft'}</span>
+  return <span className={`cms-status ${status}`}>{status === 'published' ? 'Published' : status === 'private' ? 'Private' : 'Draft'}</span>
 }
 
 export function EventList() {
@@ -64,7 +64,7 @@ export function EventList() {
     </Heading>
     {!reordering && <div className="cms-filters">
       <label className="cms-search"><Search size={18} /><input aria-label="Search events" placeholder="Search events" value={query} onChange={event => { setQuery(event.target.value); setVisible(24) }} /></label>
-      <label><span>Status</span><select aria-label="Status" value={filter} onChange={event => { setFilter(event.target.value); setVisible(24) }}><option value="all">All events</option><option value="published">Published</option><option value="draft">Drafts</option></select></label>
+      <label><span>Status</span><select aria-label="Status" value={filter} onChange={event => { setFilter(event.target.value); setVisible(24) }}><option value="all">All events</option><option value="published">Published</option><option value="draft">Drafts</option><option value="private">Private</option></select></label>
       <label><span>Sort by</span><select aria-label="Sort by" value={sort} onChange={event => { setSort(event.target.value); setVisible(24) }}><option value="display">Portfolio order</option><option value="name">Name</option><option value="date">Event date</option><option value="photos">Photo count</option></select></label>
     </div>}
     <Feedback error={error} notice={notice} />
@@ -91,10 +91,10 @@ export function EventList() {
         <div className="cms-event-meta"><h2>{event.name}</h2><details className="cms-more">
           <summary className="cms-icon" aria-label={`More actions for ${event.name}`}><MoreHorizontal size={19} /></summary>
           <div>
-            <button type="button" disabled={working} onClick={() => void change('/events/' + event.slug, payload('PATCH',
+            {event.status !== 'private' && <button type="button" disabled={working} onClick={() => void change('/events/' + event.slug, payload('PATCH',
               { status: event.status === 'published' ? 'draft' : 'published' }), event.status === 'published' ? 'Event unpublished.' : 'Event published.')}>
               {event.status === 'published' ? 'Unpublish' : 'Publish'}
-            </button>
+            </button>}
             <button type="button" disabled={working} className="cms-delete" onClick={() => {
               if (window.confirm(`Delete “${event.name}” and remove its photos from the portfolio?`)) {
                 void change('/events/' + event.slug, { method: 'DELETE' }, 'Event deleted.')
@@ -123,7 +123,7 @@ function EventFields({ event, disabled, onChange }: {
     <label>Description <small>(optional)</small><textarea disabled={disabled} rows={4} value={event.description} maxLength={2000} onChange={e => onChange({ ...event, description: e.target.value })} /></label>
     <label>Event date <small>(optional)</small><input disabled={disabled} type="date" value={event.date} onChange={e => onChange({ ...event, date: e.target.value })} /></label>
     <label>Status<select aria-label="Status" disabled={disabled} value={event.status} onChange={e => onChange({ ...event, status: e.target.value as StudioEvent['status'] })}>
-      <option value="draft">Draft</option><option value="published">Published</option>
+      <option value="draft">Draft</option><option value="published">Published</option><option value="private">Private</option>
     </select></label>
   </div>
 }
@@ -193,7 +193,7 @@ export function CreateEvent() {
       <Feedback error={error} notice={progress} />
       {failed.length > 0 && <ul className="cms-error">{failed.map((item, i) => <li key={i}>{item}</li>)}</ul>}
       <div className="cms-row">
-        <button className="cms-button primary" type="submit" disabled={working}>{working ? 'Saving…' : failed.length ? 'Retry failed uploads' : fields.status === 'published' ? 'Create and publish' : 'Save draft'}</button>
+        <button className="cms-button primary" type="submit" disabled={working}>{working ? 'Saving…' : failed.length ? 'Retry failed uploads' : fields.status === 'published' ? 'Create and publish' : fields.status === 'private' ? 'Create private gallery' : 'Save draft'}</button>
         {slug && <Link className="cms-button" to={eventPath(slug)}>Open draft</Link>}
       </div>
     </form>
@@ -220,6 +220,7 @@ function EventEditorPage({ slug }: { slug: string }) {
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (event?.status === 'private' && fields?.status === 'published' && !window.confirm('Make this private gallery and its photographs public?')) return
     setBusy(true); setError(''); setNotice('')
     try {
       await api('/events/' + slug, payload('PATCH', fields ?? details))
@@ -232,8 +233,9 @@ function EventEditorPage({ slug }: { slug: string }) {
   if (!event || !details) return <Loading error={record.error} retry={record.reload} />
   return <>
     <Link className="cms-back" to="/admin/events"><ArrowLeft size={16} /> Event Galleries</Link>
-    <Heading title={event.name} description={`/portfolio/${event.slug}`}>
+    <Heading title={event.name} description={event.status === 'private' ? 'Private client gallery' : `/portfolio/${event.slug}`}>
       <div className="cms-row">
+        {event.status === 'private' && <Link className="cms-button" to="/admin/private">Manage client access</Link>}
         <Link className="cms-button" to={eventPath(slug) + '/preview'}><Eye size={17} /> Preview Gallery</Link>
         <Link className="cms-button primary" to="#upload"><Upload size={17} /> Add Photos</Link>
       </div>
