@@ -30,7 +30,7 @@
 .print-masthead h1 { font-size: clamp(3.2rem, 8.4vw, 9.5rem); line-height: 1.05; letter-spacing: -.066em; }
 .print-masthead h1 span, .print-masthead h1 em { display: block; animation: cinema-type .85s var(--press-ease) both; }
 .print-masthead h1 em { color: #f3dac0; padding-inline-end: .05em; animation-delay: .12s; }
-.print-hero .print-underlay { grid-area: 2 / 1; z-index: 2; margin-block: 0; min-height: 3.85rem; padding-block: .35rem .55rem; border-color: #fff5e76e; pointer-events: none; }
+.print-hero .print-underlay { grid-area: 2 / 1; z-index: 2; margin-block: 0; min-height: 3.85rem; padding-block: .35rem .55rem; padding-inline-end: 3.65rem; border-color: #fff5e76e; pointer-events: none; }
 .print-caption a { display: block; min-height: 44px; padding-block: .25rem; pointer-events: auto; text-underline-offset: .15em; }
 .print-caption a:is(:hover, :focus-visible) { text-decoration: underline; }
 @keyframes cinema-breathe { from { transform: scale(1.095); } to { transform: scale(1.01); } }
