@@ -10,8 +10,9 @@ type DisplayOccasion = { slug: string; name: string; cover?: Photo }
 
 export function OccasionCard({ occasion, sizes = '(max-width: 559px) 47vw, (max-width: 929px) 45vw, 25vw' }: { occasion: DisplayOccasion; sizes?: string }) {
   return <Link to={`/portfolio/${occasion.slug}`} className="occasion-card">
-    {occasion.cover && <ResponsivePhoto photo={occasion.cover} className="occasion-photo"
-      sizes={sizes} />}
+    {occasion.cover && <div className="occasion-media">
+      <ResponsivePhoto photo={occasion.cover} className="occasion-photo" sizes={sizes} />
+    </div>}
     <div className="occasion-caption"><h3>{occasion.name}</h3><ArrowUpRight size={18} aria-hidden="true" /></div>
   </Link>
 }

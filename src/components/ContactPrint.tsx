@@ -90,7 +90,7 @@ export function ContactPrint({ heroPhotos, slideSeconds, events, locality }: {
       <div className="print-underlay press-frame">
         <div className="print-caption" aria-live={focused ? 'polite' : 'off'}>
           <AnimatePresence initial={false} mode="wait">
-            <m.span key={active?.id} initial={reduced ? false : { y: 28, opacity: .45 }} animate={{ y: 0, opacity: 1 }} exit={reduced ? undefined : { y: -20, opacity: 0 }} transition={{ duration: reduced ? 0 : .23 }}>
+            <m.span key={active?.id} initial={reduced ? false : { y: 8, opacity: .45 }} animate={{ y: 0, opacity: 1 }} exit={reduced ? undefined : { y: -10, opacity: 0 }} transition={{ duration: reduced ? 0 : .23 }}>
               <Link to={current?.event ? `/portfolio/${current.event.slug}` : '/portfolio'}>{current?.name}</Link>
             </m.span>
           </AnimatePresence>

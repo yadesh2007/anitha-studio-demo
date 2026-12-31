@@ -4,13 +4,15 @@
 .print-hero {
   --hero-header: 76px;
   position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   isolation: isolate;
   min-height: max(470px, calc(100svh - var(--hero-header)));
   padding: 0;
   color: #fff7ed;
   background: #1b1614;
 }
-.print-hero .print-panels { height: max(470px, calc(100svh - var(--hero-header))); align-items: stretch; gap: clamp(3px, .45vw, 7px); }
+.print-hero .print-panels { grid-area: 1 / 1 / span 2; min-height: max(470px, calc(100svh - var(--hero-header))); height: 100%; align-items: stretch; gap: clamp(3px, .45vw, 7px); }
 .print-hero .print-panel { height: 100%; background: #332722; }
 .print-hero .print-select picture { clip-path: inset(1.4% 0 1.4%); }
 .print-hero .print-panel[data-active="true"] .print-select picture { clip-path: inset(0); }
@@ -20,21 +22,21 @@
   background: linear-gradient(transparent, #170e0b65 39%, #170e0be8 100%);
 }
 .print-masthead.press-frame {
-  position: absolute; z-index: 2; inset: auto 0 clamp(5.7rem, 18svh, 11.5rem);
-  display: block; margin-block: 0; pointer-events: none;
+  grid-area: 1 / 1; align-self: end; z-index: 2;
+  display: block; margin-block: clamp(1.5rem, 5svh, 3rem) clamp(1.5rem, 10svh, 7rem); pointer-events: none;
 }
 .print-masthead .press-link { pointer-events: auto; margin-top: clamp(.7rem, 2vh, 1.6rem); }
 .print-locality { margin-bottom: clamp(.55rem, 2vh, 1.45rem); text-transform: uppercase; letter-spacing: .15em; font-size: .69rem; font-weight: 700; }
-.print-masthead h1 { font-size: clamp(3.2rem, 8.8vw, 10rem); line-height: .77; letter-spacing: -.066em; }
+.print-masthead h1 { font-size: clamp(3.2rem, 8.4vw, 9.5rem); line-height: 1.05; letter-spacing: -.066em; }
 .print-masthead h1 span, .print-masthead h1 em { display: block; animation: cinema-type .85s var(--press-ease) both; }
-.print-masthead h1 em { color: #f3dac0; padding: .08em 0 .1em; animation-delay: .12s; }
-.print-hero .print-underlay { position: absolute; inset: auto 0 0; z-index: 2; margin-block: 0; min-height: 3.85rem; padding-block: .35rem; border-color: #fff5e76e; pointer-events: none; }
-.print-caption a { display: flex; align-items: center; min-height: 44px; pointer-events: auto; text-underline-offset: .15em; }
+.print-masthead h1 em { color: #f3dac0; padding-inline-end: .05em; animation-delay: .12s; }
+.print-hero .print-underlay { grid-area: 2 / 1; z-index: 2; margin-block: 0; min-height: 3.85rem; padding-block: .35rem .55rem; border-color: #fff5e76e; pointer-events: none; }
+.print-caption a { display: block; min-height: 44px; padding-block: .25rem; pointer-events: auto; text-underline-offset: .15em; }
 .print-caption a:is(:hover, :focus-visible) { text-decoration: underline; }
 @keyframes cinema-breathe { from { transform: scale(1.095); } to { transform: scale(1.01); } }
 @keyframes cinema-type {
-  from { transform: translateY(.38em); clip-path: inset(100% 0 -20%); opacity: .3; }
-  to { transform: translateY(0); clip-path: inset(-25% 0); opacity: 1; }
+  from { transform: translateY(.3em); opacity: .3; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 .photo-exhibition { --room-ink: #1b1614; --room-paper: #f5ebde; background: var(--room-ink); color: var(--room-paper); padding-top: var(--home-section-space); }
@@ -55,8 +57,9 @@
   position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between;
   gap: .75rem; padding: clamp(.7rem, 2vw, 1.65rem); padding-top: 2.6rem;
   background: linear-gradient(transparent, #1c100cee);
-  font: 530 clamp(1.55rem, 3vw, 3.3rem)/.94 var(--font-serif);
+  font: 530 clamp(1.4rem, 3vw, 3.3rem)/1.12 var(--font-serif);
 }
+.exhibition-label > span { min-width: 0; overflow-wrap: anywhere; }
 .exhibition-label svg { flex: none; transition: transform .25s var(--press-ease); }
 .exhibition-frame:is(:hover, :focus-visible) .exhibition-label svg { transform: translate(3px,-3px); }
 .exhibition-frame:focus-visible { outline: 2px solid #f5ebde; outline-offset: -4px; }
@@ -96,8 +99,8 @@
 
 @media (max-width: 760px) {
   .print-hero { --hero-header: 64px; }
-  .print-masthead.press-frame { inset-block-end: clamp(6rem, 16vh, 9rem); }
-  .print-masthead h1 { font-size: clamp(2.55rem, 10.2vw, 5.2rem); line-height: .9; }
+  .print-masthead.press-frame { margin-block-end: clamp(1.5rem, 7svh, 5rem); }
+  .print-masthead h1 { font-size: clamp(2.45rem, 10.2vw, 5.2rem); line-height: 1.08; }
   .exhibition-frame[data-portrait="true"] { aspect-ratio: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
