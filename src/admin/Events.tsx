@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowDown, ArrowLeft, ArrowUp, Eye, ListOrdered, MoreHorizontal, Plus, Search, Upload } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ResponsivePhoto } from '../components/ResponsivePhoto'
 import { MasonryGallery } from '../components/Galleries'
 import { coverId, galleryId, type EventSummary, type Overview, type StudioEvent } from '../config/cms'
@@ -55,7 +55,7 @@ export function EventList() {
   }
 
   return <>
-    <Heading title="Event Galleries" description="Create and manage the collections visitors see in your portfolio.">
+    <Heading title="Events & Collections" description="Create and manage public, draft, and private galleries.">
       <div className="cms-row">
         <button className="cms-button" type="button" aria-expanded={reordering} aria-controls="portfolio-order" disabled={working || events.length < 2}
           onClick={() => { setReordering(value => !value); setNotice(''); setError('') }}><ListOrdered size={17} /> {reordering ? 'Done reordering' : 'Reorder galleries'}</button>
@@ -96,7 +96,7 @@ export function EventList() {
               {event.status === 'published' ? 'Unpublish' : 'Publish'}
             </button>}
             <button type="button" disabled={working} className="cms-delete" onClick={() => {
-              if (window.confirm(`Delete “${event.name}” and remove its photos from the portfolio?`)) {
+              if (window.confirm(`Permanently delete “${event.name}” and remove its gallery photographs? This cannot be undone.`)) {
                 void change('/events/' + event.slug, { method: 'DELETE' }, 'Event deleted.')
               }
             }}>Delete event</button>
@@ -130,7 +130,8 @@ function EventFields({ event, disabled, onChange }: {
 
 export function CreateEvent() {
   const navigate = useNavigate()
-  const [fields, setDetails] = useState<EventDetails>(defaultDetails)
+  const [params] = useSearchParams()
+  const [fields, setDetails] = useState<EventDetails>(() => params.get('visibility') === 'private' ? { ...defaultDetails, status: 'private' } : defaultDetails)
   const [slug, setSlug] = useState('')
   const [cover, setCover] = useState<File>()
   const [gallery, setGallery] = useState<File[]>([])
@@ -235,7 +236,7 @@ function EventEditorPage({ slug }: { slug: string }) {
     <Link className="cms-back" to="/admin/events"><ArrowLeft size={16} /> Event Galleries</Link>
     <Heading title={event.name} description={event.status === 'private' ? 'Private client gallery' : `/portfolio/${event.slug}`}>
       <div className="cms-row">
-        {event.status === 'private' && <Link className="cms-button" to="/admin/private">Manage client access</Link>}
+        {event.status === 'private' && <Link className="cms-button" to={`/admin/private?gallery=${encodeURIComponent(slug)}`}>Manage client access</Link>}
         <Link className="cms-button" to={eventPath(slug) + '/preview'}><Eye size={17} /> Preview Gallery</Link>
         <Link className="cms-button primary" to="#upload"><Upload size={17} /> Add Photos</Link>
       </div>
@@ -267,7 +268,11 @@ export function EventPreview() {
   const cover = data.cover ?? data.gallery[0]
   return <>
     <Link className="cms-back" to={eventPath(slug)}><ArrowLeft size={16} /> Back to event</Link>
-    <Heading title={data.event.name} description={data.event.description || 'Gallery preview'}><Status status={data.event.status} /></Heading>
+    <Heading title={data.event.name} description={data.event.description || 'Gallery preview'}>
+      <div className="cms-row"><Status status={data.event.status} />
+        {data.event.status === 'published' && <Link className="cms-button" to={`/portfolio/${slug}`} target="_blank" rel="noreferrer">Open public gallery</Link>}
+      </div>
+    </Heading>
     {cover && <div className="cms-preview-cover"><ResponsivePhoto photo={cover} sizes="95vw" /></div>}
     {data.gallery.length ? <MasonryGallery photos={data.gallery} /> : <p className="cms-box">This gallery has no photographs yet.</p>}
   </>

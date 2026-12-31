@@ -28,10 +28,20 @@ export interface EventSummary extends StudioEvent {
   count: number
 }
 
-export interface StudioSettings {
+export const homepageVisibility = {
+  showHero: true,
+  showViewingRooms: true,
+  showOccasionStories: true,
+  showApproach: true,
+  showHighlights: true,
+  showFilms: true,
+  showEnquiry: true,
+}
+export type HomepageVisibility = keyof typeof homepageVisibility
+
+export interface StudioSettings extends Record<HomepageVisibility, boolean> {
   slideSeconds: number
   featuredCount: number
-  showHighlights: boolean
   profile: StudioProfile
   films: StudioFilm[]
 }
@@ -56,7 +66,7 @@ export interface Overview {
   settings: StudioSettings
 }
 
-export const defaultSettings: StudioSettings = { slideSeconds: 6.5, featuredCount: 4, showHighlights: true, profile: defaultProfile, films: [] }
+export const defaultSettings: StudioSettings = { ...homepageVisibility, slideSeconds: 6.5, featuredCount: 4, profile: defaultProfile, films: [] }
 export const defaultEvents: StudioEvent[] = occasions.map(({ slug, name }, i) =>
   ({ slug, name, description: '', date: '', order: (i + 1) * 10, status: 'published' }))
 export const galleryId = (slug: string) => slug + '-gallery'

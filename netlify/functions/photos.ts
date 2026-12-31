@@ -8,7 +8,7 @@ import {
   initialEntries, maxAltLength, maxPhotoDimension, maxUploadBytes, photoRoutes, photoSections, type PhotoCatalog, type PhotoEntry,
 } from '../../src/config/photoCatalog.ts'
 import {
-  coverId, defaultEvents, defaultSettings, galleryId, type StudioEvent, type StudioSettings, type MediaItem, type StudioFilm,
+  coverId, defaultEvents, defaultSettings, galleryId, homepageVisibility, type StudioEvent, type StudioSettings, type MediaItem, type StudioFilm, type HomepageVisibility,
 } from '../../src/config/cms.ts'
 import { searchPhotographs } from '../../src/config/photoSearch.ts'
 
@@ -535,15 +535,35 @@ export default async function handler(request: Request) {
     }
     if (target === 'events') return await eventRequest(request, store, id)
     if (target === 'settings' && request.method === 'PATCH') {
-      const { slideSeconds, featuredCount, showHighlights, profile } = await body(request)
-      if (typeof slideSeconds !== 'number' || !Number.isFinite(slideSeconds) || slideSeconds < 3 || slideSeconds > 15 ||
-        typeof featuredCount !== 'number' || !Number.isInteger(featuredCount) || featuredCount < 1 || featuredCount > 8 ||
-        typeof showHighlights !== 'boolean') throw bad('Enter valid website settings.')
-      const parsedProfile = profile === undefined ? undefined : parseProfile(profile)
+      const input = await body(request)
+      const { slideSeconds, featuredCount, profile } = input
+      const patch: Partial<StudioSettings> = {}
+      if (slideSeconds !== undefined) {
+        if (typeof slideSeconds !== 'number' || !Number.isFinite(slideSeconds) || slideSeconds < 3 || slideSeconds > 15) throw bad('Enter a slide duration between 3 and 15 seconds.')
+        patch.slideSeconds = slideSeconds
+      }
+      if (featuredCount !== undefined) {
+        if (typeof featuredCount !== 'number' || !Number.isInteger(featuredCount) || featuredCount < 1 || featuredCount > 8) throw bad('Enter 1 to 8 featured collections.')
+        patch.featuredCount = featuredCount
+      }
+      for (const key of Object.keys(homepageVisibility) as HomepageVisibility[]) {
+        if (input[key] === undefined) continue
+        if (typeof input[key] !== 'boolean') throw bad('Choose Visible or Hidden for each section.')
+        patch[key] = input[key]
+      }
+      if (profile !== undefined) patch.profile = parseProfile(profile)
       const { state } = await change(store, state => {
-        state.settings = { ...state.settings, slideSeconds, featuredCount, showHighlights, profile: parsedProfile ?? state.settings.profile }
+        state.settings = { ...state.settings, ...patch }
       })
       return json({ settings: state.settings })
+    }
+    if (target === 'homepage' && request.method === 'GET') {
+      const [{ state }, { films }] = await Promise.all([snapshot(store), filmSnapshot(store)])
+      return json({
+        events: summaries(state).filter(event => event.status === 'published'),
+        catalog: Object.fromEntries(sharedSections.map(section => [section.id, photos(state, section.id).filter(photo => photo.enabled !== false)])),
+        settings: { ...state.settings, films },
+      })
     }
     if (target === 'overview' && request.method === 'GET') {
       const { state } = await snapshot(store)

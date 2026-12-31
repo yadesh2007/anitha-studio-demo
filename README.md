@@ -60,6 +60,10 @@ The public demo uses fictional phone and WhatsApp numbers. WhatsApp links open t
 
 The GitHub Pages build uses bundled sample photographs and routes. It runs without a server. Use Netlify for the live gallery catalog, uploads, and staff sign-in. In GitHub Pages settings, select **GitHub Actions** as the publishing source to run the `Deploy demo to GitHub Pages` workflow.
 
+In the Netlify admin, open **Homepage Manager** to preview each section and save its visibility. Hiding a section keeps its photos and settings. The About page stays available when **Our approach** is hidden on the homepage. **Selected Photographs** and **Our approach** start hidden in the GitHub Pages demo. In the CMS, existing sites keep their saved Selected Photographs preference, and Our approach remains visible until an administrator hides it.
+
+Use **Homepage Manager → Enquiry section → Manage banner photo** to set a dedicated booking photograph. An empty slot continues to use a featured photograph. Use **Studio Details** to edit the public name, logo, address, and social links.
+
 Use **Website Settings** to replace the logo, edit the studio's public contact information and About copy, and set the homepage slideshow timing. Logo uploads and replacements save when their upload completes. Use **Save settings** to publish the text and slideshow settings. The **Studio & Team Photos** link opens the About page photo manager.
 
 **Homepage Media** controls featured image order, captions, and links to published collections. Visitors can use the photograph previews or swipe between images. Automatic transitions respect the system's reduced-motion preference.

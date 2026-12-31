@@ -8,14 +8,14 @@ import { searchPhotographs } from '../config/photoSearch'
 type CatalogState = PublicCollections & { loading: boolean; error: boolean }
 const empty: CatalogState = { catalog: {}, events: [], settings: defaultSettings, loading: true, error: false }
 const CatalogContext = createContext<CatalogState>(empty)
+const staticDemo = import.meta.env.VITE_STATIC_DEMO === 'true'
 const bundled = {
   catalog: Object.fromEntries(photoSections.map(section => [section.id, initialEntries(section)])),
   events: defaultEvents.map((event, i) => ({ ...event, cover: occasions[i]?.cover && {
     ...occasions[i]!.cover, id: occasions[i]!.cover.src,
   }, count: occasions[i]?.gallery.length ?? 0 })),
-  settings: defaultSettings,
+  settings: staticDemo ? { ...defaultSettings, showApproach: false, showHighlights: false } : defaultSettings,
 }
-const staticDemo = import.meta.env.VITE_STATIC_DEMO === 'true'
 export const searchSamplePhotographs = (query: string) => searchPhotographs(query, bundled.events, slug => bundled.catalog[`${slug}-gallery`] ?? [])
 
 export function PhotoCatalogProvider({ children }: { children: ReactNode }) {

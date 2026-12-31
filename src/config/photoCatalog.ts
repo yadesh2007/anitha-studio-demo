@@ -20,7 +20,8 @@ export interface PhotoSection {
 
 export const photoSections: PhotoSection[] = [
   { id: 'home-hero', name: 'Homepage slideshow', group: 'Home', limit: 20, initial: heroPhotos },
-  { id: 'home-highlights', name: 'Homepage highlights', group: 'Home', limit: 24, initial: highlights },
+  { id: 'home-highlights', name: 'Selected photographs', group: 'Home', limit: 24, initial: highlights },
+  { id: 'home-enquiry', name: 'Enquiry photograph', group: 'Home', limit: 1, initial: [] },
   ...occasions.flatMap(({ id, name, cover, gallery }): PhotoSection[] => [
     { id: `${id}-gallery`, name: `${name} · Gallery`, group: 'Occasions', limit: 100, initial: gallery },
     { id: `${id}-cover`, name: `${name} · Cover`, group: 'Occasions', limit: 1, initial: [cover] },

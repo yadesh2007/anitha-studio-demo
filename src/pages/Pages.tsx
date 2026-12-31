@@ -9,6 +9,7 @@ import { ResponsivePhoto } from '../components/ResponsivePhoto'
 import { PhotoSearch } from '../components/PhotoSearch'
 import { useEventPhotos, usePhotos, usePublicCatalog, useStudioProfile } from '../photos/PhotoCatalog'
 import type { Photo } from '../config/galleries'
+import { homepageContent } from '../config/homepage'
 
 function BookingCallout({ photo, cinematic = false }: { photo?: Photo; cinematic?: boolean }) {
   return <section className={cinematic ? 'press-booking home-enquiry' : 'press-booking'}>
@@ -24,33 +25,14 @@ function BookingCallout({ photo, cinematic = false }: { photo?: Photo; cinematic
 
 export function Home() {
   const studio = useStudioProfile()
-  const heroPhotos = usePhotos('home-hero')
-  const highlights = usePhotos('home-highlights')
-  const [space] = usePhotos('about-studio')
-  const [team] = usePhotos('about-team')
-  const { events, settings } = usePublicCatalog()
-  const displayed = new Set(heroPhotos.map(photo => photo.src))
-  const collections = events.filter(event => {
-    if (event.status !== 'published' || !event.cover || displayed.has(event.cover.src)) return false
-    displayed.add(event.cover.src)
-    return true
-  })
-  const roomCount = Math.min(settings.featuredCount, Math.max(2, collections.length - 2))
-  const rooms = collections.slice(0, roomCount)
-  const stories = collections.slice(roomCount, roomCount + 4)
-  const visibleSources = new Set([...heroPhotos.map(photo => photo.src), ...[...rooms, ...stories].map(event => event.cover?.src)])
-  const featured = highlights.filter(photo => {
-    if (visibleSources.has(photo.src)) return false
-    visibleSources.add(photo.src)
-    return true
-  })
-  const spareCover = collections[rooms.length + stories.length]?.cover
-  const enquiry = featured.length > 2 ? featured[0] : spareCover ?? heroPhotos.at(-1) ?? featured[0]
-  const selected = featured.filter(photo => photo.src !== enquiry?.src)
+  const catalog = usePublicCatalog()
+  const { events, settings } = catalog
+  const { hero, rooms, stories, space, team, selected, films, enquiry } = homepageContent(catalog)
+  if (catalog.loading) return <p className="press-frame" role="status">Loading photographs…</p>
   return <>
-    <ContactPrint key={JSON.stringify(heroPhotos.map(photo => photo.src))} heroPhotos={heroPhotos} slideSeconds={settings.slideSeconds} events={events} locality={studio.locality} />
-    <PhotoExhibition events={rooms} />
-    {!!stories.length && <section className="story-collections" aria-labelledby="occasion-stories-title">
+    {settings.showHero && <ContactPrint key={JSON.stringify(hero.map(photo => photo.src))} heroPhotos={hero} slideSeconds={settings.slideSeconds} events={events} locality={studio.locality} />}
+    {settings.showViewingRooms && <PhotoExhibition events={rooms} />}
+    {settings.showOccasionStories && !!stories.length && <section className="story-collections" aria-labelledby="occasion-stories-title">
       <div className="press-frame">
         <div className="press-section-head">
           <h2 id="occasion-stories-title" className="press-heading"><span>Occasion</span>{' '}<span><em>stories.</em></span></h2>
@@ -59,7 +41,7 @@ export function Home() {
         <PortfolioGrid occasions={stories} editorial sizes="(max-width: 760px) 58vw, 57vw" />
       </div>
     </section>}
-    <section id="studio-introduction" className="approach-story press-frame">
+    {settings.showApproach && <section id="studio-introduction" className="approach-story press-frame">
       <div className="approach-text">
         <h2 className="press-heading"><span>Our approach</span><span><em>to photography.</em></span></h2>
         <p>{studio.introduction}</p>
@@ -67,15 +49,15 @@ export function Home() {
       </div>
       {(team || space) && <figure className="approach-portrait reveal-print"><ResponsivePhoto photo={(team ?? space)!} sizes="(max-width: 700px) 88vw, 49vw" /></figure>}
       {team && space && <figure className="approach-detail reveal-print from-side"><ResponsivePhoto photo={space} sizes="(max-width: 700px) 52vw, 34vw" /></figure>}
-    </section>
+    </section>}
     {settings.showHighlights && selected.length > 0 && <section className="press-selected" aria-labelledby="selected-photographs-title">
         <div className="press-section-head press-frame"><h2 id="selected-photographs-title" className="press-heading"><span>Selected</span>{' '}<span><em>photographs.</em></span></h2>
           {selected.some(photo => photo.placeholder) && <p>Sample imagery for preview.</p>}
         </div>
         <MasonryGallery photos={selected} strip />
     </section>}
-    {!!settings.films?.length && <section className="frame cinematic-film-promo"><div><h2>Celebrations in motion.</h2><p>Films and short stories from the studio.</p></div><Link className="text-link" to="/films">Watch films <ArrowRight size={17} /></Link></section>}
-    <BookingCallout photo={enquiry} cinematic />
+    {settings.showFilms && !!films.length && <section className="frame cinematic-film-promo"><div><h2>Celebrations in motion.</h2><p>Films and short stories from the studio.</p></div><Link className="text-link" to="/films">Watch films <ArrowRight size={17} /></Link></section>}
+    {settings.showEnquiry && <BookingCallout photo={enquiry} cinematic />}
   </>
 }
 

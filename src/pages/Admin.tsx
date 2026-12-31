@@ -5,6 +5,7 @@ import { AdminLayout, Feedback, Loading } from '../admin/AdminLayout'
 import { CreateEvent, EventEditor, EventList, EventPreview } from '../admin/Events'
 import { Dashboard, HomepagePhotos, MediaLibrary, Settings, StudioPhotos } from '../admin/Views'
 import { ManageFilms, PrivateGalleries } from '../admin/Stories'
+import { EnquiryPhoto, HomepageManager } from '../admin/HomepageManager'
 import { api, reason as errorMessage, RequestError } from '../admin/api'
 import '../admin/admin.css'
 type Session =
@@ -101,6 +102,8 @@ export default function Admin() {
       <Route path="events/new" element={<CreateEvent />} />
       <Route path="events/:slug" element={<EventEditor />} />
       <Route path="events/:slug/preview" element={<EventPreview />} />
+      <Route path="homepage" element={<HomepageManager />} />
+      <Route path="homepage/enquiry" element={<EnquiryPhoto />} />
       <Route path="slides" element={<HomepagePhotos slides />} />
       <Route path="highlights" element={<HomepagePhotos slides={false} />} />
       <Route path="media" element={<MediaLibrary />} />

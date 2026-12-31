@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, ArrowUpRight, CalendarDays, CheckCircle2, CloudUpload, FileText, Image, Images, Search } from 'lucide-react'
+import { ArrowRight, CalendarDays, CheckCircle2, CloudUpload, FileText, Image, Images, Lock, Search, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ResponsivePhoto } from '../components/ResponsivePhoto'
 import type { MediaItem, Overview, StudioSettings } from '../config/cms'
@@ -13,7 +13,8 @@ import { api, payload, reason, useRecord } from './api'
 function sourceLink(section: string) {
   if (section === 'home-hero') return '/admin/slides'
   if (section === 'home-highlights') return '/admin/highlights'
-  if (section === 'studio-logo') return '/admin/settings'
+  if (section === 'home-enquiry') return '/admin/homepage/enquiry'
+  if (section === 'studio-logo') return '/admin/studio'
   if (section.startsWith('about-')) return '/admin/studio'
   return '/admin/events/' + section.replace(/-(?:gallery|cover)$/, '')
 }
@@ -36,17 +37,18 @@ export function Dashboard() {
       <Icon size={21} /><span>{label}</span><strong>{value?.toLocaleString('en-IN')}</strong>
     </div>)}</div>}
     <div className="cms-dashboard-grid">
+      <section className="cms-box cms-quick"><h2>Quick actions</h2>
+        <Link to="/admin/events/new"><CalendarDays size={18} /> Create new event <ArrowRight size={16} /></Link>
+        <Link to="/admin/events"><CloudUpload size={18} /> Upload photographs <ArrowRight size={16} /></Link>
+        <Link to="/admin/slides"><Images size={18} /> Manage slideshow <ArrowRight size={16} /></Link>
+        <Link to="/admin/events/new?visibility=private"><Lock size={18} /> Create private gallery <ArrowRight size={16} /></Link>
+        <Link to="/admin/studio"><Users size={18} /> Edit studio details <ArrowRight size={16} /></Link>
+      </section>
       <section className="cms-box"><div className="cms-event-meta"><h2>Recent uploads</h2><Link className="cms-link" to="/admin/media">View library <ArrowRight size={16} /></Link></div>
         {data && !data.recent.length && <p className="cms-empty">New uploads will appear here.</p>}
         <div className="cms-recent">{data?.recent.map(item => <Link key={item.photo.id} to={sourceLink(item.section)} title={item.label}>
           <ResponsivePhoto photo={item.photo} variant="thumbnail" sizes="210px" />
         </Link>)}</div>
-      </section>
-      <section className="cms-box cms-quick"><h2>Quick actions</h2>
-        <Link to="/admin/events/new"><CalendarDays size={18} /> Create Event <ArrowRight size={16} /></Link>
-        <Link to="/admin/events"><CloudUpload size={18} /> Upload Photos <ArrowRight size={16} /></Link>
-        <Link to="/admin/slides"><Images size={18} /> Manage Slideshow <ArrowRight size={16} /></Link>
-        <a href="/" target="_blank" rel="noreferrer"><ArrowUpRight size={18} /> View Website <ArrowRight size={16} /></a>
       </section>
     </div>
   </>
@@ -54,14 +56,15 @@ export function Dashboard() {
 
 export function HomepagePhotos({ slides }: { slides: boolean }) {
   const { data } = useRecord<Overview>('/overview')
-  return <><Heading title={slides ? 'Homepage Media' : 'Homepage Highlights'}
-    description={slides ? 'Choose featured photographs, write captions, and link slides to published collections.' : 'Arrange the homepage photo strip. With three or more distinct highlights, the first is used for the enquiry banner.'} />
+  return <><Link className="cms-back" to="/admin/homepage">Homepage Manager</Link>
+    <Heading title={slides ? 'Homepage slideshow' : 'Selected Photographs'}
+    description={slides ? 'Choose featured photographs, write captions, and link slides to published collections.' : 'Upload and arrange the photographs in the homepage strip.'} />
     <section className="cms-box"><PhotoBoard key={String(slides)} section={slides ? 'home-hero' : 'home-highlights'} slides={slides} events={data?.events.filter(event => event.status === 'published')} /></section></>
 }
 
 export function StudioPhotos() {
-  return <><Heading title="Studio & Team Photos" description="Manage the photographs shown on the About page." />
-    <div className="cms-studio-grid">
+  return <><Settings studio />
+    <div className="cms-studio-grid cms-upload-anchor" id="studio-photos" tabIndex={-1}>
       <section className="cms-box"><h2>Studio photograph</h2><PhotoBoard section="about-studio" single /></section>
       <section className="cms-box"><h2>Photographer or team</h2><PhotoBoard section="about-team" single /></section>
     </div></>
@@ -111,7 +114,7 @@ const businessFields: { key: keyof StudioProfile; label: string; type?: 'tel' | 
   { key: 'maps', label: 'Google Maps URL', type: 'url', limit: 500 },
 ]
 
-export function Settings() {
+export function Settings({ studio = false }: { studio?: boolean }) {
   const record = useRecord<Overview>('/overview')
   const [settings, setSettings] = useState<StudioSettings>()
   const [busy, setBusy] = useState(false)
@@ -128,24 +131,27 @@ export function Settings() {
     event.preventDefault()
     setBusy(true); setError(''); setNotice('')
     try {
-      const result = await api<{ settings: StudioSettings }>('/settings', payload('PATCH', { ...value, profile }))
+      if (!value) return
+      const update = studio ? { profile } : { slideSeconds: value.slideSeconds, featuredCount: value.featuredCount }
+      const result = await api<{ settings: StudioSettings }>('/settings', payload('PATCH', update))
       if (record.data) record.setData({ ...record.data, settings: result.settings })
       setSettings(undefined)
-      setNotice('Website settings saved.')
+      setNotice(studio ? 'Studio details saved.' : 'Website settings saved.')
     } catch (error) { setError(reason(error)) }
     finally { setBusy(false) }
   }
 
   return <>
-    <Heading title="Website Settings" description="Update your studio details, branding, and homepage settings." />
-    {!value ? <Loading error={record.error} retry={record.reload} /> : <div className="cms-settings-layout">
-      <section className="cms-box cms-settings-logo">
+    <Heading title={studio ? 'Studio Details' : 'Website Settings'} description={studio ? 'Manage your logo, contact information, and About page content.' : 'Set the slideshow timing and number of featured collections.'} />
+    {!value ? <Loading error={record.error} retry={record.reload} /> : <div className={studio ? 'cms-settings-layout' : 'cms-site-settings'}>
+      {studio && <section className="cms-box cms-settings-logo">
         <h2>Studio logo</h2>
         <p>Upload a logo for the website header and footer. A transparent WebP or PNG works well.</p>
         <PhotoBoard section="studio-logo" single />
-      </section>
+      </section>}
       <form className="cms-box cms-event-form cms-settings-form" onSubmit={save}>
-        <h2>Studio details</h2>
+        {studio ? <>
+        <h2>Contact information</h2>
         <div className="cms-settings-fields">
           {businessFields.map(({ key, label, type, required, limit }) => <label key={key}>{label}
             <input value={profile[key]} type={type ?? 'text'} required={required} maxLength={limit}
@@ -157,16 +163,17 @@ export function Settings() {
           onChange={event => edit('introduction', event.target.value)} /></label>
         <label>Our approach<textarea rows={4} value={profile.approach} maxLength={1800}
           onChange={event => edit('approach', event.target.value)} /></label>
-        <Link className="cms-link" to="/admin/studio">Manage studio and team photos <ArrowRight size={15} /></Link>
-        <h2>Homepage</h2>
+        <Link className="cms-link" to="#studio-photos">Manage studio and team photos <ArrowRight size={15} /></Link>
+        </> : <>
+        <h2>Homepage display</h2>
         <div className="cms-settings-fields">
           <label>Seconds per homepage slide<input type="number" min={3} max={15} step=".5" required value={Number.isFinite(value.slideSeconds) ? value.slideSeconds : ''}
             onChange={event => setSettings({ ...value, slideSeconds: event.target.valueAsNumber })} /></label>
           <label>Featured collections<input type="number" min={1} max={8} required value={Number.isFinite(value.featuredCount) ? value.featuredCount : ''}
             onChange={event => setSettings({ ...value, featuredCount: event.target.valueAsNumber })} /></label>
         </div>
-        <label className="cms-check"><input type="checkbox" checked={value.showHighlights}
-          onChange={event => setSettings({ ...value, showHighlights: event.target.checked })} /> Show homepage highlights</label>
+        <Link className="cms-link" to="/admin/homepage">Manage homepage visibility <ArrowRight size={15} /></Link>
+        </>}
         <Feedback error={error} notice={notice} />
         <div className="cms-row">
           <button className="cms-button primary" type="submit" disabled={busy || !settings}>{busy ? 'Saving…' : 'Save settings'}</button>

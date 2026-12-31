@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Film, House, Image, Images, Layers3, Lock, LogOut, Menu, Settings, Users, X } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Film, House, Image, Layers3, Lock, LogOut, Menu, Settings, Users, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 
 const links = [
   { label: 'Dashboard', to: '/admin', icon: House },
-  { label: 'Homepage Media', to: '/admin/slides', icon: Images },
-  { label: 'Homepage Highlights', to: '/admin/highlights', icon: Layers3 },
-  { label: 'Event Galleries', to: '/admin/events', icon: CalendarDays },
+  { label: 'Homepage Manager', to: '/admin/homepage', icon: Layers3, aliases: ['/admin/slides', '/admin/highlights'] },
+  { label: 'Events & Collections', to: '/admin/events', icon: CalendarDays },
   { label: 'Media Library', to: '/admin/media', icon: Image },
-  { label: 'Films and Reels', to: '/admin/films', icon: Film },
   { label: 'Private Galleries', to: '/admin/private', icon: Lock },
-  { label: 'Studio & Team Photos', to: '/admin/studio', icon: Users },
+  { label: 'Films & Reels', to: '/admin/films', icon: Film },
+  { label: 'Studio Details', to: '/admin/studio', icon: Users },
   { label: 'Website Settings', to: '/admin/settings', icon: Settings },
 ]
 
@@ -23,9 +22,13 @@ export function AdminLayout({ email, signOut, signingOut, children }: {
   const activePath = pathname.replace(/\/+$/, '')
   useEffect(() => { drawer.current?.close() }, [pathname])
   const nav = () => <nav aria-label="Administration">
-    {links.map(({ label, to, icon: Icon }) => <Link key={to} to={to}
-      aria-current={activePath === to || (to !== '/admin' && activePath.startsWith(to + '/')) ? 'page' : undefined}
+    {links.map(({ label, to, icon: Icon, aliases }) => <Link key={to} to={to}
+      aria-current={activePath === to || aliases?.includes(activePath) || (to !== '/admin' && activePath.startsWith(to + '/')) ? 'page' : undefined}
       className="cms-nav-link" title={label}><Icon size={19} aria-hidden="true" /><span>{label}</span></Link>)}
+    <div className="cms-nav-actions">
+      <a className="cms-nav-link" href="/" target="_blank" rel="noreferrer" title="View Website"><ArrowUpRight size={19} aria-hidden="true" /><span>View Website</span></a>
+      <button className="cms-nav-link" type="button" disabled={signingOut} onClick={() => { drawer.current?.close(); signOut() }} title="Sign Out"><LogOut size={19} aria-hidden="true" /><span>Sign Out</span></button>
+    </div>
   </nav>
   const brand = <Link className="cms-brand" to="/admin"><span>AS</span><strong>Anitha Studio</strong></Link>
   return <div className={`cms-shell ${collapsed ? 'cms-collapsed' : ''}`}>
@@ -51,11 +54,7 @@ export function AdminLayout({ email, signOut, signingOut, children }: {
     <header className="cms-header">
       <button className="cms-icon cms-menu" type="button" aria-label="Open admin menu" onClick={() => drawer.current?.showModal()}><Menu size={22} /></button>
       <div className="cms-header-tools">
-        <a className="cms-button" href="/" target="_blank" rel="noreferrer"><ArrowUpRight size={16} /><span>View Website</span></a>
-        <details className="cms-profile">
-          <summary><span className="cms-avatar">{email.slice(0, 1).toUpperCase()}</span><span className="cms-profile-label">Administrator<small>{email}</small></span></summary>
-          <div className="cms-profile-menu"><strong>{email}</strong><button className="cms-button" type="button" disabled={signingOut} onClick={signOut}><LogOut size={16} /> Sign Out</button></div>
-        </details>
+        <div className="cms-admin-identity"><span className="cms-avatar" aria-hidden="true">{email.slice(0, 1).toUpperCase()}</span><span className="cms-profile-label">Administrator<small title={email}>{email}</small></span></div>
       </div>
     </header>
     <main id="cms-main" className="cms-main" tabIndex={-1}>{children}</main>

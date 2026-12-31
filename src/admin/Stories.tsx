@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { Overview, StudioFilm } from '../config/cms'
 import { Feedback, Heading, Loading } from './AdminLayout'
 import { api, moveItem, payload, reason, useRecord } from './api'
@@ -72,12 +72,15 @@ export function ManageFilms() {
 
 export function PrivateGalleries() {
   const record = useRecord<Overview>('/overview')
-  const [slug, setSlug] = useState('')
+  const [params, setParams] = useSearchParams()
   if (!record.data) return <Loading error={record.error} retry={record.reload} />
   const events = record.data.events.filter(event => event.status === 'private')
-  return <><Heading title="Private Galleries" description="Create expiring links for events marked Private." />
+  const slug = events.find(event => event.slug === params.get('gallery'))?.slug ?? ''
+  return <><Heading title="Private Galleries" description="Share an expiring link with a client or revoke an existing link.">
+    <Link className="cms-button primary" to="/admin/events/new?visibility=private">Create private gallery</Link>
+  </Heading>
     <div className="cms-event-editor"><section className="cms-box cms-fields">
-      {events.length ? <label>Private gallery<select value={slug} onChange={event => setSlug(event.target.value)}><option value="">Select a gallery</option>
+      {events.length ? <label>Private gallery<select aria-label="Private gallery" value={slug} onChange={event => setParams(event.target.value ? { gallery: event.target.value } : {}, { replace: true })}><option value="">Select a gallery</option>
         {events.map(event => <option key={event.slug} value={event.slug}>{event.name}</option>)}</select></label> : <p>Choose Private as the status for an event to share it here.</p>}
       <Link to={slug ? `/admin/events/${slug}` : '/admin/events'} className="cms-link">{slug ? 'Edit selected gallery' : 'Open event galleries'}</Link>
     </section>{slug && <ManageGrant key={slug} slug={slug} />}</div>
@@ -115,7 +118,17 @@ function ManageGrant({ slug }: { slug: string }) {
         <div className="cms-row"><button type="submit" className="cms-button primary" disabled={saving}>{active ? 'Replace link' : 'Create link'}</button>
           {active && <button type="button" className="cms-button danger" disabled={saving} onClick={() => void change('DELETE')}>Revoke</button>}</div>
       </form>
-      {link && <label>Share this link<input readOnly value={link} onFocus={event => event.target.select()} /></label>}
+      {link && <>
+        <label>Share this link<input readOnly value={link} onFocus={event => event.target.select()} /></label>
+        <button className="cms-button" type="button" onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(link)
+            setError(''); setNotice('Link copied.')
+          } catch {
+            setError('Select and copy the link from the field above.')
+          }
+        }}>Copy link</button>
+      </>}
     </>}
     <Feedback notice={notice} error={error} />
   </section>
